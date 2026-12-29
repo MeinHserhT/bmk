@@ -2,13 +2,31 @@ export type WrapperMode = 'auto' | 'iife' | 'async-iife' | 'classic-iife' | 'non
 
 export type EncodingMode = 'compact' | 'full' | 'raw'
 
-export type OutputTab = 'bookmarklet' | 'minified' | 'html'
+export type OutputTab = 'bookmarklet' | 'minified' | 'html' | 'bookmarks'
 
 export type ThemeMode = 'light' | 'dark'
 
 export type Language = 'vi' | 'en'
 
 export type CompileTrigger = 'initial' | 'paste' | 'edit' | 'options' | 'example' | 'share'
+
+export type FaviconShape = 'rounded' | 'circle' | 'square'
+
+export type FaviconFgMode = 'auto' | 'light' | 'dark'
+
+export interface FaviconBadgeConfig {
+  text: string
+  bgColor: string
+  fgMode: FaviconFgMode
+  shape: FaviconShape
+}
+
+export interface BookmarkletFavicon {
+  dataUrl: string
+  source: 'upload' | 'badge'
+  fileName?: string
+  badge?: FaviconBadgeConfig
+}
 
 export interface MinifyOptions {
   wrapper: WrapperMode

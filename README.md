@@ -13,10 +13,11 @@ Live app: **https://meinhserht.github.io/bmk/**
   - Automatic top-level `await` detection (`void (async()=>{...})()`).
   - Compact (`encodeURI` + `#` escape), full (`encodeURIComponent`), and minimal URL encoding modes.
   - Full Terser controls: compress, mangle variable names, strip comments, drop `console.*`, and ES target (`ES2022` / `ES2020` / `ES5`).
-- **Multiple Outputs**: Draggable bookmarklet link button, copyable `javascript:` URL, pure Toptal-style **Minified JS** (with `.min.js` download), and HTML `<a>` snippet.
+- **Custom Bookmarklet Favicons**: Upload or drag-drop an image (`PNG`, `SVG`, `JPG`, `ICO`, `WebP`), paste from clipboard, or build a 32×32 PNG monogram badge with automatic WCAG contrast, preview it at 16×16 bookmarks-bar size, and export a Netscape `Bookmarks .html` file (`ICON="data:image/png;base64,..."`) ready to import into Chrome, Edge, Brave, or Firefox.
+- **Multiple Outputs**: Draggable bookmarklet link button, copyable `javascript:` URL, pure Toptal-style **Minified JS** (with `.min.js` download), `HTML <a>` snippet, and `Bookmarks .html` file export.
 - **Reverse Decode & Format**: Paste an existing `javascript:...` URL to trigger a 1-click banner that decodes, unwraps, and formats it back into readable JavaScript.
 - **Live Telemetry**: Real-time UTF-8 byte counts (source, minified, bookmarklet URL), savings percentage, compile duration, and browser URL length status.
-- **Shareable Links**: Compress title, code, and options into a `#bmk=` URL hash (never auto-executes shared scripts).
+- **Shareable Links**: Compress title, code, options, and optional favicon into a `#bmk=` URL hash (never auto-executes shared scripts).
 - **Upgraded Examples Gallery**: Classic recipes inspired by [caiorss/bookmarklet-maker](https://caiorss.github.io/bookmarklet-maker/) plus modern utilities, ready to drag or load into the editor.
 - **Bilingual & Theme-Aware**: Vietnamese (default) and English UI, automatic Light/Dark mode following OS preference with persistent toggle.
 

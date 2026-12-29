@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildHtmlSnippet,
+  buildNetscapeBookmarksHtml,
   classifyBookmarkletLength,
   decodeBookmarkletUrl,
   detectAlreadyWrapped,
@@ -104,12 +105,56 @@ describe('encodeBookmarklet', () => {
   })
 })
 
+const SAMPLE_PNG_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
 describe('buildHtmlSnippet', () => {
   it('escapes HTML attributes and label text safely', () => {
     const html = buildHtmlSnippet('Test <"Script"> & Go', 'javascript:alert("hi&bye")')
     expect(html).toBe(
       '<a href="javascript:alert(&quot;hi&amp;bye&quot;)">Test &lt;"Script"&gt; &amp; Go</a>',
     )
+  })
+
+  it('embeds a 16x16 img tag when a valid PNG favicon is provided and ignores non-PNG values', () => {
+    const withIcon = buildHtmlSnippet('Demo', 'javascript:void(0)', SAMPLE_PNG_DATA_URL)
+    expect(withIcon).toBe(
+      `<a href="javascript:void(0)"><img src="${SAMPLE_PNG_DATA_URL}" width="16" height="16" alt="" style="vertical-align:middle;margin-right:4px">Demo</a>`,
+    )
+
+    const withUnsafeIcon = buildHtmlSnippet(
+      'Demo',
+      'javascript:void(0)',
+      'data:image/svg+xml;base64,PHN2Zz4=',
+    )
+    expect(withUnsafeIcon).toBe('<a href="javascript:void(0)">Demo</a>')
+  })
+})
+
+describe('buildNetscapeBookmarksHtml', () => {
+  it('generates Netscape Bookmark File 1 HTML with ICON attribute for valid PNG favicon', () => {
+    const html = buildNetscapeBookmarksHtml(
+      'Hello <Page>',
+      'javascript:void(()=>{alert("ok")})()',
+      SAMPLE_PNG_DATA_URL,
+      1735457600,
+    )
+    expect(html).toContain('<!DOCTYPE NETSCAPE-Bookmark-file-1>')
+    expect(html).toContain('<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">')
+    expect(html).toContain(
+      `<DT><A HREF="javascript:void(()=&gt;{alert(&quot;ok&quot;)})()" ADD_DATE="1735457600" ICON="${SAMPLE_PNG_DATA_URL}">Hello &lt;Page&gt;</A>`,
+    )
+  })
+
+  it('omits ICON attribute when favicon is missing or non-PNG and returns empty string for empty URL', () => {
+    const withoutIcon = buildNetscapeBookmarksHtml('No Icon', 'javascript:void(0)', undefined, 100)
+    expect(withoutIcon).toContain('<DT><A HREF="javascript:void(0)" ADD_DATE="100">No Icon</A>')
+    expect(withoutIcon).not.toContain('ICON=')
+
+    const badIcon = buildNetscapeBookmarksHtml('Bad', 'javascript:void(0)', 'javascript:evil()', 100)
+    expect(badIcon).not.toContain('ICON=')
+
+    expect(buildNetscapeBookmarksHtml('Empty', '', SAMPLE_PNG_DATA_URL)).toBe('')
   })
 })
 
