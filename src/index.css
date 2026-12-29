@@ -89,6 +89,7 @@
   input[type="checkbox"],
   input[type="radio"],
   input[type="file"],
+  input[type="color"],
   input[type="submit"],
   input[type="button"],
   input[type="reset"] {
@@ -140,6 +141,18 @@
 .bmk-drag-pill:active {
   cursor: grabbing;
   transform: translateY(1px);
+}
+
+/* Transparency checkerboard strictly inside the 32x32 favicon preview box so alpha edges stay visible */
+.bmk-favicon-checker {
+  background-color: var(--bg-surface);
+  background-image:
+    linear-gradient(45deg, var(--bg-subtle) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--bg-subtle) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--bg-subtle) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--bg-subtle) 75%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 4px, 4px -4px, -4px 0;
 }
 
 /* CodeMirror 6 container integration */

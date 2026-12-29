@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookmarkletCard } from './components/BookmarkletCard'
 import { CodeEditor } from './components/CodeEditor'
 import { ExamplesGallery } from './components/ExamplesGallery'
@@ -6,11 +6,16 @@ import { Header } from './components/Header'
 import { MetricsBar } from './components/MetricsBar'
 import { OptionsPanel } from './components/OptionsPanel'
 import { OutputPanel } from './components/OutputPanel'
-import { buildHtmlSnippet, isBookmarkletUrl } from './core/bookmarklet'
+import {
+  buildHtmlSnippet,
+  buildNetscapeBookmarksHtml,
+  isBookmarkletUrl,
+} from './core/bookmarklet'
 import { minifierClient } from './core/minifierClient'
 import { decodeShareHash, encodeShareHash } from './core/shareUrl'
 import { DEFAULT_MINIFY_OPTIONS } from './core/types'
 import type {
+  BookmarkletFavicon,
   CompileResult,
   CompileTrigger,
   Language,
@@ -91,6 +96,7 @@ export default function App() {
   const [lang, setLang] = useState<Language>(getInitialLanguage)
   const [title, setTitle] = useState<string>(INITIAL_EXAMPLE.bookmarkletName)
   const [code, setCode] = useState<string>(INITIAL_EXAMPLE.code)
+  const [favicon, setFavicon] = useState<BookmarkletFavicon | null>(null)
   const [options, setOptions] = useState<MinifyOptions>(getInitialOptions)
   const [activeTab, setActiveTab] = useState<OutputTab>('bookmarklet')
   const [result, setResult] = useState<CompileResult>(EMPTY_RESULT)
@@ -179,6 +185,7 @@ export default function App() {
           setTitle(shared.title)
           setCode(shared.code)
           setOptions(shared.options)
+          setFavicon(shared.favicon ? { dataUrl: shared.favicon, source: 'upload' } : null)
           setLoadedFromShare(true)
           const seq = ++compileSeqRef.current
           setLastTrigger('share')
@@ -207,10 +214,18 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Keep HTML snippet title synchronized synchronously without re-running Terser
+  // Keep HTML snippet and Netscape Bookmarks HTML synchronized without re-running Terser
+  const faviconDataUrl = favicon?.dataUrl
   const htmlSnippet = result.bookmarkletUrl
-    ? buildHtmlSnippet(title, result.bookmarkletUrl)
+    ? buildHtmlSnippet(title, result.bookmarkletUrl, faviconDataUrl)
     : ''
+  const bookmarksHtml = useMemo(
+    () =>
+      result.bookmarkletUrl
+        ? buildNetscapeBookmarksHtml(title, result.bookmarkletUrl, faviconDataUrl)
+        : '',
+    [title, result.bookmarkletUrl, faviconDataUrl],
+  )
 
   const scheduleCompile = useCallback(
     (nextCode: string, nextOptions: MinifyOptions, trigger: CompileTrigger, immediate: boolean) => {
@@ -365,26 +380,47 @@ export default function App() {
     }
   }
 
-  const handleDownloadMinJs = () => {
-    if (!result.minifiedJs) return
-    const safeName = (title.trim() || 'bookmarklet')
+  const getSafeFileStem = (fallback: string) => {
+    const cleaned = (title.trim() || fallback)
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, '-')
       .replace(/^-+|-+$/g, '')
-    const blob = new Blob([result.minifiedJs], { type: 'application/javascript;charset=utf-8' })
+    return cleaned || fallback
+  }
+
+  const triggerDownload = (content: string, mimeType: string, fileName: string) => {
+    const blob = new Blob([content], { type: mimeType })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${safeName || 'script'}.min.js`
+    a.download = fileName
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
   }
 
+  const handleDownloadMinJs = () => {
+    if (!result.minifiedJs) return
+    triggerDownload(
+      result.minifiedJs,
+      'application/javascript;charset=utf-8',
+      `${getSafeFileStem('script')}.min.js`,
+    )
+  }
+
+  const handleDownloadBookmarksHtml = () => {
+    if (!bookmarksHtml) return
+    triggerDownload(
+      bookmarksHtml,
+      'text/html;charset=utf-8',
+      `${getSafeFileStem('bookmarklet')}-bookmarks.html`,
+    )
+  }
+
   const handleShare = async () => {
     if (!code.trim()) return
-    const hash = await encodeShareHash({ title, code, options })
+    const hash = await encodeShareHash({ title, code, options, favicon: faviconDataUrl })
     const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`
     if (shareUrl.length > 32000) {
       setShareStatus('too-long')
@@ -491,12 +527,16 @@ export default function App() {
             <BookmarkletCard
               title={title}
               bookmarkletUrl={result.bookmarkletUrl}
+              favicon={favicon}
+              lang={lang}
               isEmpty={isEmpty}
               hasError={Boolean(result.error)}
               copied={copiedBookmarklet}
               t={t}
               onTitleChange={setTitle}
+              onFaviconChange={setFavicon}
               onCopyUrl={handleCopyBookmarklet}
+              onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
             />
 
             <MetricsBar
@@ -513,6 +553,7 @@ export default function App() {
               bookmarkletUrl={result.bookmarkletUrl}
               minifiedJs={result.minifiedJs}
               htmlSnippet={htmlSnippet}
+              bookmarksHtml={bookmarksHtml}
               isEmpty={isEmpty}
               isCompiling={isCompiling}
               error={result.error}
@@ -521,6 +562,7 @@ export default function App() {
               onTabChange={setActiveTab}
               onCopy={handleCopyOutput}
               onDownloadMinJs={handleDownloadMinJs}
+              onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
               onLoadStarter={() => handleLoadExample(EXAMPLES[0])}
             />
           </div>

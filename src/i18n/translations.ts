@@ -32,10 +32,43 @@ export interface Translations {
   titleLabel: string
   titlePlaceholder: string
   dragHint: string
+  dragWithIconHint: string
   dragEmptyHint: string
   dragErrorHint: string
   copyBookmarkletBtn: string
+  downloadBookmarksHtmlBtn: string
   copiedBtn: string
+
+  faviconLabel: string
+  faviconEmptyHint: string
+  faviconReadyMeta: (source: 'upload' | 'badge', fileName?: string) => string
+  faviconUploadBtn: string
+  faviconPasteBtn: string
+  faviconBadgeBtn: string
+  faviconBadgeCloseBtn: string
+  faviconRemoveBtn: string
+  faviconProcessing: string
+  faviconDropHint: string
+  faviconErrInvalidType: string
+  faviconErrTooLarge: string
+  faviconErrDecode: string
+  faviconErrPasteUnavailable: string
+  faviconErrPasteEmpty: string
+  faviconBadgeTextLabel: string
+  faviconBadgeTextPlaceholder: string
+  faviconBadgeShapeLabel: string
+  faviconShapeRounded: string
+  faviconShapeCircle: string
+  faviconShapeSquare: string
+  faviconBadgeColorLabel: string
+  faviconBadgeCustomColor: string
+  faviconBadgeFgLabel: string
+  faviconFgAuto: string
+  faviconFgLight: string
+  faviconFgDark: string
+  faviconPreviewLabel: string
+  faviconPreviewIconOnly: string
+  faviconImgAlt: string
 
   metricOriginal: string
   metricMinified: string
@@ -72,8 +105,13 @@ export interface Translations {
   tabBookmarklet: string
   tabMinified: string
   tabHtml: string
+  tabBookmarksHtml: string
   copyOutputBtn: string
   downloadMinJsBtn: string
+  bookmarksImportHelpTitle: string
+  bookmarksImportChrome: string
+  bookmarksImportFirefox: string
+  bookmarksImportCaveat: string
 
   emptyOutputTitle: string
   emptyOutputBody: string
@@ -130,10 +168,53 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     titleLabel: 'Tên bookmarklet',
     titlePlaceholder: 'Nhập tên hiển thị trên thanh dấu trang',
     dragHint: 'Kéo thả nút này lên thanh dấu trang, hoặc bấm để chạy thử trực tiếp.',
+    dragWithIconHint:
+      'Trình duyệt không lưu favicon khi kéo-thả trực tiếp. Hãy tải file Bookmarks .html rồi Import (Ctrl+Shift+O) để giữ icon trên thanh dấu trang.',
     dragEmptyHint: 'Nhập hoặc dán mã JavaScript để tạo nút bookmarklet kéo-thả.',
     dragErrorHint: 'Sửa lỗi cú pháp ở khung mã để tạo lại nút bookmarklet hợp lệ.',
     copyBookmarkletBtn: 'Sao chép URL',
+    downloadBookmarksHtmlBtn: 'Tải Bookmarks .html',
     copiedBtn: 'Đã sao chép',
+
+    faviconLabel: 'Favicon bookmarklet',
+    faviconEmptyHint:
+      'Tải ảnh (PNG, SVG, JPG, ICO, WebP), dán ảnh (Ctrl+V) hoặc tạo icon chữ 32×32 PNG.',
+    faviconReadyMeta: (source, fileName) =>
+      source === 'upload'
+        ? fileName
+          ? `32×32 PNG từ ${fileName}`
+          : '32×32 PNG từ ảnh đã dán'
+        : '32×32 PNG từ bộ tạo icon chữ',
+    faviconUploadBtn: 'Tải ảnh',
+    faviconPasteBtn: 'Dán ảnh',
+    faviconBadgeBtn: 'Tạo icon chữ',
+    faviconBadgeCloseBtn: 'Đóng bộ tạo',
+    faviconRemoveBtn: 'Xóa icon',
+    faviconProcessing: 'Đang thu gọn ảnh về 32×32 PNG...',
+    faviconDropHint: 'Thả ảnh vào đây để dùng làm favicon',
+    faviconErrInvalidType:
+      'Tệp này không phải định dạng ảnh hỗ trợ. Hãy chọn PNG, SVG, JPG, ICO hoặc WebP.',
+    faviconErrTooLarge: 'Ảnh vượt quá 5 MB. Hãy chọn ảnh nhẹ hơn rồi thử lại.',
+    faviconErrDecode:
+      'Không đọc được tệp ảnh này. Hãy thử lưu lại dạng PNG hoặc chọn tệp khác.',
+    faviconErrPasteUnavailable:
+      'Trình duyệt chặn đọc ảnh từ clipboard. Hãy bấm vào khung favicon rồi nhấn Ctrl+V (hoặc Cmd+V), hoặc dùng nút Tải ảnh.',
+    faviconErrPasteEmpty: 'Clipboard hiện không chứa hình ảnh. Hãy sao chép một ảnh rồi thử lại.',
+    faviconBadgeTextLabel: 'Ký tự (tối đa 2)',
+    faviconBadgeTextPlaceholder: 'VD: BM',
+    faviconBadgeShapeLabel: 'Hình dạng',
+    faviconShapeRounded: 'Bo góc',
+    faviconShapeCircle: 'Tròn',
+    faviconShapeSquare: 'Vuông',
+    faviconBadgeColorLabel: 'Màu nền',
+    faviconBadgeCustomColor: 'Chọn màu nền tùy chỉnh',
+    faviconBadgeFgLabel: 'Màu chữ',
+    faviconFgAuto: 'Tự động',
+    faviconFgLight: 'Trắng',
+    faviconFgDark: 'Đen',
+    faviconPreviewLabel: 'Xem trước thanh dấu trang',
+    faviconPreviewIconOnly: 'Chỉ icon',
+    faviconImgAlt: 'Favicon của bookmarklet',
 
     metricOriginal: 'Mã gốc',
     metricMinified: 'Minified JS',
@@ -170,8 +251,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tabBookmarklet: 'javascript: URL',
     tabMinified: 'Minified JS',
     tabHtml: 'HTML <a>',
+    tabBookmarksHtml: 'Bookmarks .html',
     copyOutputBtn: 'Sao chép',
     downloadMinJsBtn: 'Tải .min.js',
+    bookmarksImportHelpTitle: 'Cách nhập vào trình duyệt để hiển thị favicon:',
+    bookmarksImportChrome:
+      'Chrome / Edge / Brave: Nhấn Ctrl+Shift+O (macOS: Cmd+Option+B), mở menu ⋮ rồi chọn Import bookmarks, sau đó kéo bookmarklet từ thư mục Imported lên thanh dấu trang.',
+    bookmarksImportFirefox:
+      'Firefox: Nhấn Ctrl+Shift+O (macOS: Cmd+Shift+O), chọn Import and Backup -> Import Bookmarks from HTML.',
+    bookmarksImportCaveat:
+      'Lưu ý: Đổi tên hoặc di chuyển thư mục vẫn giữ favicon, nhưng sửa nội dung URL javascript: sau khi nhập sẽ xóa icon.',
 
     emptyOutputTitle: 'Chưa có mã nguồn',
     emptyOutputBody: 'Dán một đoạn mã JavaScript vào khung bên trái, hoặc nạp nhanh một ví dụ mẫu ở phía dưới.',
@@ -232,10 +321,52 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     titleLabel: 'Bookmarklet title',
     titlePlaceholder: 'Name shown on your bookmarks bar',
     dragHint: 'Drag this button to your bookmarks bar, or click it to test right here.',
+    dragWithIconHint:
+      'Browsers ignore custom favicons on drag-and-drop. Download Bookmarks .html and import it (Ctrl+Shift+O) to keep the icon on your bookmarks bar.',
     dragEmptyHint: 'Paste or type JavaScript to generate a draggable bookmarklet.',
     dragErrorHint: 'Fix the syntax error in the source editor to generate a valid bookmarklet.',
     copyBookmarkletBtn: 'Copy URL',
+    downloadBookmarksHtmlBtn: 'Download Bookmarks .html',
     copiedBtn: 'Copied',
+
+    faviconLabel: 'Bookmarklet favicon',
+    faviconEmptyHint:
+      'Upload an image (PNG, SVG, JPG, ICO, WebP), paste (Ctrl+V), or build a 32×32 PNG letter icon.',
+    faviconReadyMeta: (source, fileName) =>
+      source === 'upload'
+        ? fileName
+          ? `32×32 PNG from ${fileName}`
+          : '32×32 PNG from pasted image'
+        : '32×32 PNG letter badge',
+    faviconUploadBtn: 'Upload image',
+    faviconPasteBtn: 'Paste image',
+    faviconBadgeBtn: 'Letter icon',
+    faviconBadgeCloseBtn: 'Close builder',
+    faviconRemoveBtn: 'Remove',
+    faviconProcessing: 'Resizing image to 32×32 PNG...',
+    faviconDropHint: 'Drop image here to set as favicon',
+    faviconErrInvalidType:
+      'Unsupported file type. Choose a PNG, SVG, JPG, ICO, or WebP image.',
+    faviconErrTooLarge: 'Image exceeds 5 MB. Pick a smaller file and try again.',
+    faviconErrDecode: 'Could not decode this image. Try saving it as PNG or choosing another file.',
+    faviconErrPasteUnavailable:
+      'Browser blocked clipboard image read. Click the favicon box and press Ctrl+V (or Cmd+V), or use Upload image.',
+    faviconErrPasteEmpty: 'No image found in clipboard. Copy an image first and try again.',
+    faviconBadgeTextLabel: 'Characters (max 2)',
+    faviconBadgeTextPlaceholder: 'e.g. BM',
+    faviconBadgeShapeLabel: 'Shape',
+    faviconShapeRounded: 'Rounded',
+    faviconShapeCircle: 'Circle',
+    faviconShapeSquare: 'Square',
+    faviconBadgeColorLabel: 'Background',
+    faviconBadgeCustomColor: 'Pick custom background color',
+    faviconBadgeFgLabel: 'Text color',
+    faviconFgAuto: 'Auto',
+    faviconFgLight: 'White',
+    faviconFgDark: 'Dark',
+    faviconPreviewLabel: 'Bookmarks bar preview',
+    faviconPreviewIconOnly: 'Icon only',
+    faviconImgAlt: 'Bookmarklet favicon',
 
     metricOriginal: 'Source',
     metricMinified: 'Minified JS',
@@ -272,8 +403,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     tabBookmarklet: 'javascript: URL',
     tabMinified: 'Minified JS',
     tabHtml: 'HTML <a>',
+    tabBookmarksHtml: 'Bookmarks .html',
     copyOutputBtn: 'Copy',
     downloadMinJsBtn: 'Download .min.js',
+    bookmarksImportHelpTitle: 'How to import and keep the favicon:',
+    bookmarksImportChrome:
+      'Chrome / Edge / Brave: Press Ctrl+Shift+O (macOS: Cmd+Option+B), open the ⋮ menu, choose Import bookmarks, then drag the bookmarklet from the Imported folder to your bookmarks bar.',
+    bookmarksImportFirefox:
+      'Firefox: Press Ctrl+Shift+O (macOS: Cmd+Shift+O), then choose Import and Backup -> Import Bookmarks from HTML.',
+    bookmarksImportCaveat:
+      'Note: Renaming or moving folders preserves the favicon, but editing the javascript: URL after import clears the icon.',
 
     emptyOutputTitle: 'No source code yet',
     emptyOutputBody: 'Paste a JavaScript snippet into the editor on the left, or load one of the examples below.',

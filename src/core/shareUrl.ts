@@ -1,3 +1,4 @@
+import { isValidPngDataUrl } from './favicon'
 import { DEFAULT_MINIFY_OPTIONS } from './types'
 import type { EncodingMode, MinifyOptions, WrapperMode } from './types'
 
@@ -5,6 +6,7 @@ export interface SharedState {
   title: string
   code: string
   options: MinifyOptions
+  favicon?: string
 }
 
 const HASH_PREFIX = '#bmk='
@@ -61,11 +63,21 @@ function sanitizeOptions(raw: Partial<MinifyOptions> | undefined): MinifyOptions
 }
 
 export async function encodeShareHash(state: SharedState): Promise<string> {
-  const payload = JSON.stringify({
+  const payloadObj: {
+    t: string
+    c: string
+    o: MinifyOptions
+    f?: string
+  } = {
     t: state.title,
     c: state.code,
     o: state.options,
-  })
+  }
+  if (isValidPngDataUrl(state.favicon)) {
+    payloadObj.f = state.favicon
+  }
+
+  const payload = JSON.stringify(payloadObj)
   const rawBytes = new TextEncoder().encode(payload)
 
   if (typeof CompressionStream !== 'undefined') {
@@ -105,15 +117,22 @@ export async function decodeShareHash(hash: string): Promise<SharedState | null>
       t?: unknown
       c?: unknown
       o?: Partial<MinifyOptions>
+      f?: unknown
     }
 
     if (typeof parsed.c !== 'string') return null
 
-    return {
+    const decoded: SharedState = {
       title: typeof parsed.t === 'string' ? parsed.t : 'Bookmarklet',
       code: parsed.c,
       options: sanitizeOptions(parsed.o),
     }
+
+    if (isValidPngDataUrl(parsed.f)) {
+      decoded.favicon = parsed.f
+    }
+
+    return decoded
   } catch {
     return null
   }
