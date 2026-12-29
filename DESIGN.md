@@ -264,7 +264,7 @@ Provides distraction-free editing with non-destructive zero-latency paste minifi
 ### Output Tab Panel (`OutputPanel.tsx`)
 Displays compiled bookmarklet URLs, pure minified JS, HTML anchor snippets, and browser-importable Netscape Bookmarks HTML cleanly.
 - Seamless `--pane-alt` fill with a `--ground` tab bar (`role="tablist"`, Left/Right/Home/End keyboard navigation) across 4 tabs: `javascript: URL`, `Minified JS`, `HTML <a>`, and `Bookmarks .html`.
-- Active tab uses `--navy-tint` fill, `--navy-tint-text` label, and a `2px` bottom `--accent` bar; contextual `.min.js` download, `Bookmarks .html` download, and Copy buttons sit flush right.
+- Every tab renders as a `3px`-radius bordered button (`1px solid var(--border-strong)` on `--ground` when inactive, shifting to `--subbar` and `--navy-tint-text` border on hover); the active tab uses `--navy-tint` fill, `--navy-tint-text` border and label, and an inset `2px` bottom `--accent` bar. Contextual `.min.js` download, `Bookmarks .html` download, and Copy buttons sit flush right.
 - Full-height read-only `#output-code-textarea` fills remaining vertical space (with a compact `#bookmarks-import-guide` strip beneath on the `Bookmarks .html` tab); `#output-empty-state`, `#output-error-state` (with `INVALID` stamp and line/column indicator), and `#output-loading-state` render as compact, self-sized blocks anchored cleanly at the top of the panel.
 
 ### Slide-Over Examples Drawer (`ExamplesDrawer.tsx`)

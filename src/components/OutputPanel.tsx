@@ -81,7 +81,7 @@ export function OutputPanel({
       className="flex min-h-0 min-w-0 flex-1 flex-col bg-[var(--pane-alt)]"
     >
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-1.5 border-b border-[var(--border)] bg-[var(--ground)] px-3 py-1.5">
-        <div role="tablist" aria-label="Output format" className="flex flex-wrap items-center gap-0.5 sm:gap-1">
+        <div role="tablist" aria-label="Output format" className="flex flex-wrap items-center gap-1.5">
           {TABS.map((tab, idx) => {
             const selected = activeTab === tab
             return (
@@ -98,12 +98,11 @@ export function OutputPanel({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => onTabChange(tab)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className="inline-flex min-h-[44px] sm:min-h-[34px] items-center border-b-2 px-2 font-mono text-xs font-semibold transition-colors"
-                style={{
-                  backgroundColor: selected ? 'var(--navy-tint)' : 'transparent',
-                  borderBottomColor: selected ? 'var(--accent)' : 'transparent',
-                  color: selected ? 'var(--navy-tint-text)' : 'var(--muted)',
-                }}
+                className={`inline-flex min-h-[44px] sm:min-h-[34px] items-center rounded-[3px] border px-2.5 font-mono text-xs transition-colors active:translate-y-px ${
+                  selected
+                    ? 'border-[var(--navy-tint-text)] bg-[var(--navy-tint)] font-semibold text-[var(--navy-tint-text)] shadow-[inset_0_-2px_0_0_var(--accent)]'
+                    : 'border-[var(--border-strong)] bg-[var(--ground)] font-medium text-[var(--text)] hover:border-[var(--navy-tint-text)] hover:bg-[var(--subbar)] active:bg-[var(--navy-tint)]'
+                }`}
               >
                 {tabLabels[tab]}
               </button>
