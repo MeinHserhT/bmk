@@ -1,5 +1,5 @@
 import { isValidPngDataUrl } from './favicon'
-import type { EncodingMode, LengthStatus, MinifyOptions, WrapperMode } from './types'
+import type { LengthStatus } from './types'
 
 const utf8Encoder = new TextEncoder()
 
@@ -47,19 +47,13 @@ function findMatchingDelimiter(
   const len = code.length
 
   while (i < len) {
-    const ch = code[i]
+    const next = skipLeadingWhitespaceAndComments(code, i)
+    if (next !== i) {
+      i = next
+      continue
+    }
 
-    if (ch === '/' && code[i + 1] === '/') {
-      i += 2
-      while (i < len && code[i] !== '\n' && code[i] !== '\r') i++
-      continue
-    }
-    if (ch === '/' && code[i + 1] === '*') {
-      i += 2
-      while (i < len && !(code[i] === '*' && code[i + 1] === '/')) i++
-      i = Math.min(len, i + 2)
-      continue
-    }
+    const ch = code[i]
     if (ch === "'" || ch === '"' || ch === '`') {
       const quote = ch
       i++
@@ -99,6 +93,16 @@ function stripTrailingSemicolonsAndWhitespace(code: string): string {
   return code.trim().replace(/;+\s*$/, '').trim()
 }
 
+function skipIifePrefix(cleaned: string): number {
+  let idx = skipLeadingWhitespaceAndComments(cleaned, 0)
+  if (cleaned.startsWith('void', idx) && /[\s(]/.test(cleaned[idx + 4] ?? '')) {
+    idx = skipLeadingWhitespaceAndComments(cleaned, idx + 4)
+  } else if (cleaned[idx] === '!' || cleaned[idx] === '+' || cleaned[idx] === '-' || cleaned[idx] === '~') {
+    idx = skipLeadingWhitespaceAndComments(cleaned, idx + 1)
+  }
+  return idx
+}
+
 /**
  * Checks whether the entire trimmed source is already a single self-invoking IIFE.
  * Avoids false positives on multi-statement code such as "(function(){a()})(); b();".
@@ -107,13 +111,7 @@ export function detectAlreadyWrapped(code: string): boolean {
   const cleaned = stripTrailingSemicolonsAndWhitespace(code)
   if (!cleaned) return false
 
-  let idx = skipLeadingWhitespaceAndComments(cleaned, 0)
-
-  if (cleaned.startsWith('void', idx) && /[\s(]/.test(cleaned[idx + 4] ?? '')) {
-    idx = skipLeadingWhitespaceAndComments(cleaned, idx + 4)
-  } else if (cleaned[idx] === '!' || cleaned[idx] === '+' || cleaned[idx] === '-' || cleaned[idx] === '~') {
-    idx = skipLeadingWhitespaceAndComments(cleaned, idx + 1)
-  }
+  const idx = skipIifePrefix(cleaned)
 
   // Case 1: !function(){...}() or void async function(){...}()
   if (
@@ -178,24 +176,13 @@ export function hasTopLevelAwait(code: string): boolean {
   const isIdentPart = (ch: string) => /[A-Za-z0-9_$]/.test(ch)
 
   while (i < len) {
+    const next = skipLeadingWhitespaceAndComments(code, i)
+    if (next !== i) {
+      i = next
+      continue
+    }
+
     const ch = code[i]
-
-    if (ch === ' ' || ch === '\t' || ch === '\n' || ch === '\r') {
-      i++
-      continue
-    }
-
-    if (ch === '/' && code[i + 1] === '/') {
-      i += 2
-      while (i < len && code[i] !== '\n' && code[i] !== '\r') i++
-      continue
-    }
-    if (ch === '/' && code[i + 1] === '*') {
-      i += 2
-      while (i < len && !(code[i] === '*' && code[i + 1] === '/')) i++
-      i = Math.min(len, i + 2)
-      continue
-    }
 
     if (ch === "'" || ch === '"' || ch === '`') {
       const quote = ch
@@ -293,103 +280,48 @@ export interface WrapSourceResult {
   wrapped: string
   detectedAsync: boolean
   alreadyWrapped: boolean
-  effectiveWrapper: WrapperMode
 }
 
-export function wrapSource(
-  code: string,
-  options: Pick<MinifyOptions, 'wrapper' | 'ecma'>,
-): WrapSourceResult {
+export function wrapSource(code: string, forceAsync = false): WrapSourceResult {
   const trimmed = code.trim()
   if (!trimmed) {
     return {
       wrapped: '',
       detectedAsync: false,
       alreadyWrapped: false,
-      effectiveWrapper: options.wrapper,
     }
   }
 
   const alreadyWrapped = detectAlreadyWrapped(trimmed)
-  const detectedAsync = hasTopLevelAwait(trimmed)
+  const detectedAsync = forceAsync || hasTopLevelAwait(trimmed)
 
-  switch (options.wrapper) {
-    case 'none':
-      return {
-        wrapped: trimmed,
-        detectedAsync,
-        alreadyWrapped,
-        effectiveWrapper: 'none',
-      }
-    case 'iife':
-      return {
-        wrapped: `void (() => {\n${trimmed}\n})();`,
-        detectedAsync,
-        alreadyWrapped,
-        effectiveWrapper: 'iife',
-      }
-    case 'async-iife':
-      return {
-        wrapped: `void (async () => {\n${trimmed}\n})();`,
-        detectedAsync: true,
-        alreadyWrapped,
-        effectiveWrapper: 'async-iife',
-      }
-    case 'classic-iife':
-      return {
-        wrapped: `void (function () {\n${trimmed}\n})();`,
-        detectedAsync,
-        alreadyWrapped,
-        effectiveWrapper: 'classic-iife',
-      }
-    case 'auto': {
-      if (alreadyWrapped) {
-        const startsWithVoidOrUnary = /^(?:void[\s(]|[!+~-])/.test(trimmed)
-        return {
-          wrapped: startsWithVoidOrUnary ? trimmed : `void ${trimmed}`,
-          detectedAsync,
-          alreadyWrapped: true,
-          effectiveWrapper: 'auto',
-        }
-      }
-      if (detectedAsync) {
-        return {
-          wrapped: `void (async () => {\n${trimmed}\n})();`,
-          detectedAsync: true,
-          alreadyWrapped: false,
-          effectiveWrapper: 'async-iife',
-        }
-      }
-      if (options.ecma === 5) {
-        return {
-          wrapped: `void (function () {\n${trimmed}\n})();`,
-          detectedAsync: false,
-          alreadyWrapped: false,
-          effectiveWrapper: 'classic-iife',
-        }
-      }
-      return {
-        wrapped: `void (() => {\n${trimmed}\n})();`,
-        detectedAsync: false,
-        alreadyWrapped: false,
-        effectiveWrapper: 'iife',
-      }
+  if (!forceAsync && alreadyWrapped) {
+    const startsWithVoidOrUnary = /^(?:void[\s(]|[!+~-])/.test(trimmed)
+    return {
+      wrapped: startsWithVoidOrUnary ? trimmed : `void ${trimmed}`,
+      detectedAsync,
+      alreadyWrapped: true,
     }
+  }
+
+  if (detectedAsync) {
+    return {
+      wrapped: `void (async () => {\n${trimmed}\n})();`,
+      detectedAsync: true,
+      alreadyWrapped: false,
+    }
+  }
+
+  return {
+    wrapped: `void (() => {\n${trimmed}\n})();`,
+    detectedAsync: false,
+    alreadyWrapped: false,
   }
 }
 
-export function encodeBookmarklet(code: string, mode: EncodingMode): string {
+export function encodeBookmarklet(code: string): string {
   const clean = code.trim()
-  if (!clean) return ''
-
-  switch (mode) {
-    case 'compact':
-      return `javascript:${encodeURI(clean).replace(/#/g, '%23')}`
-    case 'full':
-      return `javascript:${encodeURIComponent(clean)}`
-    case 'raw':
-      return `javascript:${clean.replace(/%/g, '%25').replace(/#/g, '%23')}`
-  }
+  return clean ? `javascript:${encodeURI(clean).replace(/#/g, '%23')}` : ''
 }
 
 export function escapeHtmlAttr(value: string): string {
@@ -488,12 +420,7 @@ export function decodeBookmarkletUrl(input: string): string {
     return body
   }
 
-  let idx = skipLeadingWhitespaceAndComments(cleaned, 0)
-  if (cleaned.startsWith('void', idx) && /[\s(]/.test(cleaned[idx + 4] ?? '')) {
-    idx = skipLeadingWhitespaceAndComments(cleaned, idx + 4)
-  } else if (cleaned[idx] === '!' || cleaned[idx] === '+' || cleaned[idx] === '-' || cleaned[idx] === '~') {
-    idx = skipLeadingWhitespaceAndComments(cleaned, idx + 1)
-  }
+  const idx = skipIifePrefix(cleaned)
 
   let fnExpr = cleaned.slice(idx)
   if (fnExpr.startsWith('(')) {

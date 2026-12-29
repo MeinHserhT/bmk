@@ -106,27 +106,6 @@ export function pickContrastingTextColor(
   return contrastWithWhite >= contrastWithDark ? '#FFFFFF' : '#181715'
 }
 
-function traceRoundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-): void {
-  ctx.beginPath()
-  ctx.moveTo(x + radius, y)
-  ctx.lineTo(x + width - radius, y)
-  ctx.quadraticCurveTo(x + width, y, x + width, y + radius)
-  ctx.lineTo(x + width, y + height - radius)
-  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height)
-  ctx.lineTo(x + radius, y + height)
-  ctx.quadraticCurveTo(x, y + height, x, y + height - radius)
-  ctx.lineTo(x, y + radius)
-  ctx.quadraticCurveTo(x, y, x + radius, y)
-  ctx.closePath()
-}
-
 export function renderBadgeFaviconDataUrl(config: FaviconBadgeConfig): string {
   if (typeof document === 'undefined') return ''
   const canvas = document.createElement('canvas')
@@ -148,7 +127,8 @@ export function renderBadgeFaviconDataUrl(config: FaviconBadgeConfig): string {
     ctx.arc(FAVICON_SIZE / 2, FAVICON_SIZE / 2, FAVICON_SIZE / 2, 0, Math.PI * 2)
     ctx.closePath()
   } else if (config.shape === 'rounded') {
-    traceRoundedRect(ctx, 0, 0, FAVICON_SIZE, FAVICON_SIZE, 7)
+    ctx.beginPath()
+    ctx.roundRect(0, 0, FAVICON_SIZE, FAVICON_SIZE, 7)
   } else {
     ctx.beginPath()
     ctx.rect(0, 0, FAVICON_SIZE, FAVICON_SIZE)
@@ -164,7 +144,8 @@ export function renderBadgeFaviconDataUrl(config: FaviconBadgeConfig): string {
     ctx.arc(FAVICON_SIZE / 2, FAVICON_SIZE / 2, FAVICON_SIZE / 2 - 0.5, 0, Math.PI * 2)
     ctx.stroke()
   } else if (config.shape === 'rounded') {
-    traceRoundedRect(ctx, 0.5, 0.5, FAVICON_SIZE - 1, FAVICON_SIZE - 1, 6.5)
+    ctx.beginPath()
+    ctx.roundRect(0.5, 0.5, FAVICON_SIZE - 1, FAVICON_SIZE - 1, 6.5)
     ctx.stroke()
   } else {
     ctx.strokeRect(0.5, 0.5, FAVICON_SIZE - 1, FAVICON_SIZE - 1)

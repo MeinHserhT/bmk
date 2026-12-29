@@ -53,39 +53,35 @@ describe('hasTopLevelAwait', () => {
 })
 
 describe('wrapSource', () => {
-  it('auto-wraps standard JS in void arrow IIFE and ES5 in classic IIFE', () => {
-    const es2020 = wrapSource('alert(1);', { wrapper: 'auto', ecma: 2020 })
-    expect(es2020.wrapped).toContain('void (() => {')
-    expect(es2020.detectedAsync).toBe(false)
-
-    const es5 = wrapSource('alert(1);', { wrapper: 'auto', ecma: 5 })
-    expect(es5.wrapped).toContain('void (function () {')
+  it('auto-wraps standard JS in void arrow IIFE', () => {
+    const res = wrapSource('alert(1);')
+    expect(res.wrapped).toContain('void (() => {')
+    expect(res.detectedAsync).toBe(false)
+    expect(res.alreadyWrapped).toBe(false)
   })
 
-  it('auto-wraps top-level await in void async IIFE', () => {
-    const res = wrapSource('await fetch("/");', { wrapper: 'auto', ecma: 2020 })
+  it('auto-wraps top-level await or forceAsync in void async IIFE', () => {
+    const res = wrapSource('await fetch("/");')
     expect(res.detectedAsync).toBe(true)
+    expect(res.alreadyWrapped).toBe(false)
     expect(res.wrapped).toContain('void (async () => {')
+
+    const forced = wrapSource('alert(1);', true)
+    expect(forced.detectedAsync).toBe(true)
+    expect(forced.alreadyWrapped).toBe(false)
+    expect(forced.wrapped).toContain('void (async () => {')
   })
 
   it('preserves already-wrapped IIFE and adds void guard when missing', () => {
-    const res = wrapSource('(async () => { await fetch("/"); })()', {
-      wrapper: 'auto',
-      ecma: 2020,
-    })
+    const res = wrapSource('(async () => { await fetch("/"); })()')
     expect(res.alreadyWrapped).toBe(true)
     expect(res.wrapped.startsWith('void (async')).toBe(true)
-  })
-
-  it('returns raw code when wrapper is none', () => {
-    const res = wrapSource('alert(1);', { wrapper: 'none', ecma: 2020 })
-    expect(res.wrapped).toBe('alert(1);')
   })
 })
 
 describe('encodeBookmarklet', () => {
-  it('safely encodes # selectors, % modulo, quotes, and Unicode in compact mode', () => {
-    const url = encodeBookmarklet('void(()=>{const el=document.querySelector("#app");alert(10%3+" Xin chào")})()', 'compact')
+  it('safely encodes # selectors, % modulo, quotes, and Unicode', () => {
+    const url = encodeBookmarklet('void(()=>{const el=document.querySelector("#app");alert(10%3+" Xin chào")})()')
     expect(url.startsWith('javascript:')).toBe(true)
     expect(url).toContain('%23app')
     expect(url).toContain('10%253')
@@ -93,15 +89,6 @@ describe('encodeBookmarklet', () => {
     expect(decodeURIComponent(url.slice('javascript:'.length))).toContain('#app')
     expect(decodeURIComponent(url.slice('javascript:'.length))).toContain('10%3')
     expect(decodeURIComponent(url.slice('javascript:'.length))).toContain('Xin chào')
-  })
-
-  it('fully encodes symbols in full mode and escapes %/# in raw mode', () => {
-    const code = 'alert("#x", 5%2)'
-    const full = encodeBookmarklet(code, 'full')
-    expect(full).toBe(`javascript:${encodeURIComponent(code)}`)
-
-    const raw = encodeBookmarklet(code, 'raw')
-    expect(raw).toBe('javascript:alert("%23x", 5%252)')
   })
 })
 

@@ -1,11 +1,8 @@
 import { isValidPngDataUrl } from './favicon'
-import { DEFAULT_MINIFY_OPTIONS } from './types'
-import type { EncodingMode, MinifyOptions, WrapperMode } from './types'
 
 export interface SharedState {
   title: string
   code: string
-  options: MinifyOptions
   favicon?: string
 }
 
@@ -31,47 +28,24 @@ function base64UrlToBytes(input: string): Uint8Array {
   return bytes
 }
 
-async function compressDeflateRaw(data: Uint8Array): Promise<Uint8Array> {
+async function pipeDeflateRaw(
+  data: Uint8Array,
+  transform: CompressionStream | DecompressionStream,
+): Promise<Uint8Array> {
   const bytes = new Uint8Array(data)
-  const stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))
+  const stream = new Blob([bytes]).stream().pipeThrough(transform)
   const buffer = await new Response(stream).arrayBuffer()
   return new Uint8Array(buffer)
-}
-
-async function decompressDeflateRaw(data: Uint8Array): Promise<Uint8Array> {
-  const bytes = new Uint8Array(data)
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))
-  const buffer = await new Response(stream).arrayBuffer()
-  return new Uint8Array(buffer)
-}
-
-function sanitizeOptions(raw: Partial<MinifyOptions> | undefined): MinifyOptions {
-  const validWrappers: WrapperMode[] = ['auto', 'iife', 'async-iife', 'classic-iife', 'none']
-  const validEncodings: EncodingMode[] = ['compact', 'full', 'raw']
-  const validEcma = [5, 2020, 2022] as const
-
-  return {
-    wrapper: raw?.wrapper && validWrappers.includes(raw.wrapper) ? raw.wrapper : DEFAULT_MINIFY_OPTIONS.wrapper,
-    encoding: raw?.encoding && validEncodings.includes(raw.encoding) ? raw.encoding : DEFAULT_MINIFY_OPTIONS.encoding,
-    mangle: typeof raw?.mangle === 'boolean' ? raw.mangle : DEFAULT_MINIFY_OPTIONS.mangle,
-    compress: typeof raw?.compress === 'boolean' ? raw.compress : DEFAULT_MINIFY_OPTIONS.compress,
-    dropConsole: typeof raw?.dropConsole === 'boolean' ? raw.dropConsole : DEFAULT_MINIFY_OPTIONS.dropConsole,
-    stripComments:
-      typeof raw?.stripComments === 'boolean' ? raw.stripComments : DEFAULT_MINIFY_OPTIONS.stripComments,
-    ecma: raw?.ecma && validEcma.includes(raw.ecma) ? raw.ecma : DEFAULT_MINIFY_OPTIONS.ecma,
-  }
 }
 
 export async function encodeShareHash(state: SharedState): Promise<string> {
   const payloadObj: {
     t: string
     c: string
-    o: MinifyOptions
     f?: string
   } = {
     t: state.title,
     c: state.code,
-    o: state.options,
   }
   if (isValidPngDataUrl(state.favicon)) {
     payloadObj.f = state.favicon
@@ -82,7 +56,7 @@ export async function encodeShareHash(state: SharedState): Promise<string> {
 
   if (typeof CompressionStream !== 'undefined') {
     try {
-      const compressed = await compressDeflateRaw(rawBytes)
+      const compressed = await pipeDeflateRaw(rawBytes, new CompressionStream('deflate-raw'))
       return `${HASH_PREFIX}z.${bytesToBase64Url(compressed)}`
     } catch {
       // Fall back to uncompressed base64url
@@ -104,7 +78,7 @@ export async function decodeShareHash(hash: string): Promise<SharedState | null>
     if (token.startsWith('z.')) {
       if (typeof DecompressionStream === 'undefined') return null
       const compressed = base64UrlToBytes(token.slice(2))
-      const raw = await decompressDeflateRaw(compressed)
+      const raw = await pipeDeflateRaw(compressed, new DecompressionStream('deflate-raw'))
       jsonText = new TextDecoder().decode(raw)
     } else if (token.startsWith('r.')) {
       const raw = base64UrlToBytes(token.slice(2))
@@ -116,7 +90,6 @@ export async function decodeShareHash(hash: string): Promise<SharedState | null>
     const parsed = JSON.parse(jsonText) as {
       t?: unknown
       c?: unknown
-      o?: Partial<MinifyOptions>
       f?: unknown
     }
 
@@ -125,7 +98,6 @@ export async function decodeShareHash(hash: string): Promise<SharedState | null>
     const decoded: SharedState = {
       title: typeof parsed.t === 'string' ? parsed.t : 'Bookmarklet',
       code: parsed.c,
-      options: sanitizeOptions(parsed.o),
     }
 
     if (isValidPngDataUrl(parsed.f)) {

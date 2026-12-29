@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { EXAMPLES, getExampleBookmarkletUrl } from '../data/examples'
 import type { BookmarkletExample, ExampleCategory } from '../data/examples'
 import type { Language } from '../core/types'
 import type { Translations } from '../i18n/translations'
 import { BookmarkletLink } from './BookmarkletLink'
 import { CloseIcon, GripIcon } from './Icons'
+import { useDialogFocusTrap } from './useDialogFocusTrap'
 
 export interface ExamplesDrawerProps {
   open: boolean
@@ -24,57 +25,7 @@ export function ExamplesDrawer({
   onLoadExample,
 }: ExamplesDrawerProps) {
   const [filter, setFilter] = useState<CategoryFilter>('all')
-  const panelRef = useRef<HTMLDivElement | null>(null)
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null)
-  const onCloseRef = useRef(onClose)
-
-  useEffect(() => {
-    onCloseRef.current = onClose
-  }, [onClose])
-
-  useEffect(() => {
-    if (!open) return
-
-    closeBtnRef.current?.focus()
-
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onCloseRef.current()
-        return
-      }
-
-      if (event.key !== 'Tab') return
-      const panel = panelRef.current
-      if (!panel) return
-
-      const focusables = panel.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      )
-      if (focusables.length === 0) return
-
-      const first = focusables[0]
-      const last = focusables[focusables.length - 1]
-      const active = document.activeElement
-
-      if (event.shiftKey && active === first) {
-        event.preventDefault()
-        last.focus()
-      } else if (!event.shiftKey && active === last) {
-        event.preventDefault()
-        first.focus()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [open])
+  const { panelRef, closeBtnRef } = useDialogFocusTrap(open, onClose)
 
   if (!open) return null
 
@@ -176,7 +127,7 @@ export function ExamplesDrawer({
                 <div className="mt-2.5 flex items-center justify-between gap-2">
                   <BookmarkletLink
                     href={previewHref}
-                    title={t.dragExampleHint}
+                    title={t.dragTitleHint}
                     className="bmk-drag-tag inline-flex min-h-[44px] sm:min-h-[30px] max-w-[220px] items-center gap-1.5 rounded-[3px] px-2.5 text-xs font-semibold no-underline"
                   >
                     <GripIcon className="h-3.5 w-3.5 shrink-0" />

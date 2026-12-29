@@ -5,7 +5,6 @@ interface BookmarkletLinkProps {
   href: string
   className?: string
   title?: string
-  ariaLabel?: string
   id?: string
   children: ReactNode
 }
@@ -19,7 +18,6 @@ export function BookmarkletLink({
   href,
   className,
   title,
-  ariaLabel,
   id,
   children,
 }: BookmarkletLinkProps) {
@@ -42,7 +40,6 @@ export function BookmarkletLink({
       draggable={Boolean(href)}
       className={className}
       title={title}
-      aria-label={ariaLabel}
     >
       {children}
     </a>

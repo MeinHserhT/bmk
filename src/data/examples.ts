@@ -248,5 +248,5 @@ alert("Copied page metadata JSON (" + json.length + " chars)");`,
 ]
 
 export function getExampleBookmarkletUrl(example: BookmarkletExample): string {
-  return encodeBookmarklet(example.preminified, 'compact')
+  return encodeBookmarklet(example.preminified)
 }

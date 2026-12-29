@@ -1,4 +1,4 @@
-import type { CompileMetrics, CompileTrigger } from '../core/types'
+import type { CompileMetrics } from '../core/types'
 import type { Translations } from '../i18n/translations'
 import { AlertIcon, CheckIcon } from './Icons'
 
@@ -7,7 +7,7 @@ interface CompressionMeterProps {
   isCompiling: boolean
   hasError: boolean
   isEmpty: boolean
-  lastTrigger: CompileTrigger
+  isPaste: boolean
   t: Translations
 }
 
@@ -21,40 +21,33 @@ export function CompressionMeter({
   isCompiling,
   hasError,
   isEmpty,
-  lastTrigger,
+  isPaste,
   t,
 }: CompressionMeterProps) {
-  const statusLabel = isCompiling
-    ? t.stampMinifying
-    : hasError
-      ? t.stampError
-      : lastTrigger === 'paste' && !isEmpty
-        ? t.stampAutoPaste
-        : t.stampReady
-
-  const statusStyle = hasError
+  const status = isCompiling
     ? {
-        borderColor: 'var(--status-err)',
-        backgroundColor: 'var(--status-err-bg)',
-        color: 'var(--status-err)',
+        label: t.stampMinifying,
+        style: { borderColor: 'var(--border-strong)', backgroundColor: 'var(--ground)', color: 'var(--muted)' },
       }
-    : isCompiling || isEmpty
+    : hasError
       ? {
-          borderColor: 'var(--border-strong)',
-          backgroundColor: 'var(--ground)',
-          color: 'var(--muted)',
+          label: t.stampError,
+          style: { borderColor: 'var(--status-err)', backgroundColor: 'var(--status-err-bg)', color: 'var(--status-err)' },
         }
-      : lastTrigger === 'paste'
+      : isEmpty
         ? {
-            borderColor: 'var(--navy-tint-text)',
-            backgroundColor: 'var(--navy-tint)',
-            color: 'var(--navy-tint-text)',
+            label: t.stampReady,
+            style: { borderColor: 'var(--border-strong)', backgroundColor: 'var(--ground)', color: 'var(--muted)' },
           }
-        : {
-            borderColor: 'var(--status-ok)',
-            backgroundColor: 'var(--status-ok-bg)',
-            color: 'var(--status-ok)',
-          }
+        : isPaste
+          ? {
+              label: t.stampAutoPaste,
+              style: { borderColor: 'var(--navy-tint-text)', backgroundColor: 'var(--navy-tint)', color: 'var(--navy-tint-text)' },
+            }
+          : {
+              label: t.stampReady,
+              style: { borderColor: 'var(--status-ok)', backgroundColor: 'var(--status-ok-bg)', color: 'var(--status-ok)' },
+            }
 
   const lengthLabel =
     metrics.lengthStatus === 'danger'
@@ -129,9 +122,9 @@ export function CompressionMeter({
           <span
             id="compile-status-badge"
             className="bmk-stamp"
-            style={statusStyle}
+            style={status.style}
           >
-            {statusLabel}
+            {status.label}
           </span>
 
           {metrics.detectedAsync && !hasError && !isEmpty && (
