@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { decodeShareHash, encodeShareHash } from '../shareUrl'
 import { DEFAULT_MINIFY_OPTIONS } from '../types'
 
+const SAMPLE_PNG_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
+
 describe('shareUrl hash codec', () => {
   it('round-trips title, Unicode JS code, and minifier options through compressed URL hash', async () => {
     const original = {
@@ -20,6 +23,28 @@ describe('shareUrl hash codec', () => {
 
     const decoded = await decodeShareHash(hash)
     expect(decoded).toEqual(original)
+  })
+
+  it('round-trips a validated PNG favicon and strips invalid non-PNG values', async () => {
+    const withIcon = {
+      title: 'Icon Demo',
+      code: 'alert(1);',
+      options: DEFAULT_MINIFY_OPTIONS,
+      favicon: SAMPLE_PNG_DATA_URL,
+    }
+    const hash = await encodeShareHash(withIcon)
+    const decoded = await decodeShareHash(hash)
+    expect(decoded).toEqual(withIcon)
+
+    const withUnsafeIcon = {
+      title: 'Unsafe Icon',
+      code: 'alert(1);',
+      options: DEFAULT_MINIFY_OPTIONS,
+      favicon: 'data:image/svg+xml;base64,PHN2Zz4=',
+    }
+    const sanitizedHash = await encodeShareHash(withUnsafeIcon)
+    const decodedSanitized = await decodeShareHash(sanitizedHash)
+    expect(decodedSanitized?.favicon).toBeUndefined()
   })
 
   it('returns null cleanly for invalid or corrupted hashes', async () => {

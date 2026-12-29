@@ -215,6 +215,7 @@ The main workbench is strictly flat and ruled: hierarchy comes from calibrated s
 **Shadow Vocabulary:**
 - `--drawer-shadow` (light): `-8px 0 24px rgba(12, 35, 64, 0.16)` applied to `.bmk-drawer-panel` alongside a `rgba(9, 23, 43, 0.45)` scrim backdrop.
 - `--drawer-shadow` (dark): `-8px 0 28px rgba(0, 0, 0, 0.5)` applied to `.bmk-drawer-panel` to separate the drawer edge cleanly over obsidian panes.
+- `--dialog-shadow` (light / dark): `0 12px 32px rgba(12, 35, 64, 0.22)` (light) and `0 16px 36px rgba(0, 0, 0, 0.55)` (dark) applied to centered `.bmk-dialog-panel` overlays.
 
 ### Named Rules
 **The Zero-Card Rule.** Never wrap panes, editors, or metric strips in rounded cards or ambient box shadows; divide workbench regions with full-bleed `1px` `--border` rules and surface tone steps.
@@ -238,11 +239,15 @@ Anchors the workbench in Deep Carrier Navy without consuming vertical reading sp
 - Focus rings inside the dark header override to `--shell-text` for crisp contrast against `--shell-bg`.
 
 ### Focal Bookmarklet Tag & Action Bar (`BookmarkletBar.tsx`)
-Turns compiled code into a tangible draggable payload with a single-click fallback.
+Turns compiled code into a tangible draggable payload with single-click URL copy and browser bookmark export.
 - Flush top strip (`lg:min-h-[53px]`, `px-4 py-2`, `--ground` with bottom `--border`).
-- Inline `#bmk-title-input` (`--pane-alt`, `--border-strong`, `3px` radius, `36px` desktop / `44px` mobile) paired with the focal `.bmk-drag-tag` (`--accent` fill, `--accent-ink` text, `4px` radius, `cursor: grab`, hover `--accent-hover`, active `cursor: grabbing` + `translateY(1px)`).
+- Left-to-right inline row: square `#btn-favicon-picker` trigger (`36px` desktop / `44px` mobile, `3px` radius, showing the live `18x18` PNG favicon or `GlobeIcon`), `#bmk-title-input` (`--pane-alt`, `--border-strong`, `3px` radius), focal `.bmk-drag-tag` (`--accent` fill, `--accent-ink` text, `4px` radius, `cursor: grab`, hover `--accent-hover`, active `cursor: grabbing` + `translateY(1px)`, embedding the live `16x16` favicon with a subtle `55%` `--accent-ink` `1px` outline for same-hue separation), `#btn-copy-bookmarklet` (WCAG 2.5.7 alternative), and compact `#btn-download-bookmarks` (`.html`, shifting to `--navy-tint` when a custom favicon is active).
 - Disabled state renders a muted `aria-disabled="true"` `--subbar` tag (`cursor: not-allowed`, `opacity: 0.6`).
-- Adjacent `#btn-copy-bookmarklet` mirrors ready/copied/disabled states for keyboard and mobile users (WCAG 2.5.7).
+
+### Favicon Picker Dialog (`FaviconPicker.tsx`)
+Lets users craft or rasterize 32×32 PNG bookmarklet icons without clipping inside split panes.
+- Root-level fixed overlay (`position: fixed`, `bg-[#09172B]/45` scrim, `max-w-[460px]`, `4px` radius, `--dialog-shadow`) with `Escape`/backdrop close, `Tab` focus trap, and focus restoration to `#btn-favicon-picker`.
+- Includes drag-and-drop upload (`#favicon-dropzone`), clipboard image paste, `32x32` `.bmk-favicon-checker` preview, inline Letter Badge builder (2-grapheme initials, Rounded/Circle/Square shapes, 8 WCAG AA palette swatches + custom color input, Auto/White/Dark ink modes), live `16x16` bookmarks-bar preview, and a direct Netscape `Bookmarks .html` download button in the footer.
 
 ### Compression Proportion Meter & Status Stamps (`CompressionMeter.tsx`)
 Replaces bloated multi-card dashboards with one live horizontal dispatch gauge.
@@ -257,10 +262,10 @@ Provides distraction-free editing with non-destructive zero-latency paste minifi
 - Gutter in `--pane-alt` (`tabular-nums`), active gutter in `--navy-tint`, active line in 55% `--navy-tint` mix, syntax error lines highlighted with `--status-err-bg`, and `2px` `--accent` inset focus outline.
 
 ### Output Tab Panel (`OutputPanel.tsx`)
-Displays compiled bookmarklet URLs, pure minified JS, and HTML anchor snippets cleanly.
-- Seamless `--pane-alt` fill with a `--ground` tab bar (`role="tablist"`, Left/Right/Home/End keyboard navigation).
-- Active tab uses `--navy-tint` fill, `--navy-tint-text` label, and a `2px` bottom `--accent` bar; contextual `.min.js` download and Copy buttons sit flush right.
-- Full-height read-only `#output-code-textarea` fills remaining vertical space; `#output-empty-state`, `#output-error-state` (with `INVALID` stamp and line/column indicator), and `#output-loading-state` render as compact, self-sized blocks anchored cleanly at the top of the panel.
+Displays compiled bookmarklet URLs, pure minified JS, HTML anchor snippets, and browser-importable Netscape Bookmarks HTML cleanly.
+- Seamless `--pane-alt` fill with a `--ground` tab bar (`role="tablist"`, Left/Right/Home/End keyboard navigation) across 4 tabs: `javascript: URL`, `Minified JS`, `HTML <a>`, and `Bookmarks .html`.
+- Active tab uses `--navy-tint` fill, `--navy-tint-text` label, and a `2px` bottom `--accent` bar; contextual `.min.js` download, `Bookmarks .html` download, and Copy buttons sit flush right.
+- Full-height read-only `#output-code-textarea` fills remaining vertical space (with a compact `#bookmarks-import-guide` strip beneath on the `Bookmarks .html` tab); `#output-empty-state`, `#output-error-state` (with `INVALID` stamp and line/column indicator), and `#output-loading-state` render as compact, self-sized blocks anchored cleanly at the top of the panel.
 
 ### Slide-Over Examples Drawer (`ExamplesDrawer.tsx`)
 Keeps 10 curated bookmarklet recipes one click away without adding page scroll.

@@ -181,3 +181,86 @@ export function CloseIcon({ className = 'w-4 h-4' }: IconProps) {
     </svg>
   )
 }
+
+export function UploadIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="square"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M8 10.5V3M5 5.5 8 2.5l3 3M2.5 13h11" />
+    </svg>
+  )
+}
+
+export function ClipboardIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="square"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="5.5" y="2" width="5" height="2.5" rx="0.5" />
+      <path d="M5.5 3.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" />
+    </svg>
+  )
+}
+
+export function BadgeIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="square"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="2" y="2" width="12" height="12" rx="2.5" />
+      <path d="M5.5 11V5h2.6a1.4 1.4 0 0 1 0 2.8H5.5M8.1 7.8h.5a1.6 1.6 0 0 1 0 3.2H5.5" />
+    </svg>
+  )
+}
+
+export function TrashIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="square"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M2.5 4.2h11M6 4.2V2.6h4v1.6M4.2 4.2l.6 9.3h6.4l.6-9.3" />
+    </svg>
+  )
+}
+
+export function GlobeIcon({ className = 'w-4 h-4' }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="8" cy="8" r="5.8" />
+      <ellipse cx="8" cy="8" rx="2.7" ry="5.8" />
+      <path d="M2.5 8h11M3.3 5h9.4M3.3 11h9.4" />
+    </svg>
+  )
+}

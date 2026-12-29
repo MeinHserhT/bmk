@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BookmarkletBar } from './components/BookmarkletBar'
 import { CodeEditor } from './components/CodeEditor'
 import { CompressionMeter } from './components/CompressionMeter'
 import { ExamplesDrawer } from './components/ExamplesDrawer'
+import { FaviconPicker } from './components/FaviconPicker'
 import { Header } from './components/Header'
 import { OutputPanel } from './components/OutputPanel'
-import { buildHtmlSnippet, isBookmarkletUrl } from './core/bookmarklet'
+import {
+  buildHtmlSnippet,
+  buildNetscapeBookmarksHtml,
+  isBookmarkletUrl,
+} from './core/bookmarklet'
 import { minifierClient } from './core/minifierClient'
 import { decodeShareHash, encodeShareHash } from './core/shareUrl'
 import { DEFAULT_MINIFY_OPTIONS } from './core/types'
 import type {
+  BookmarkletFavicon,
   CompileResult,
   CompileTrigger,
   Language,
@@ -76,12 +82,14 @@ export default function App() {
   const [lang, setLang] = useState<Language>(getInitialLanguage)
   const [title, setTitle] = useState<string>(INITIAL_EXAMPLE.bookmarkletName)
   const [code, setCode] = useState<string>(INITIAL_EXAMPLE.code)
+  const [favicon, setFavicon] = useState<BookmarkletFavicon | null>(null)
   const [options, setOptions] = useState<MinifyOptions>(DEFAULT_MINIFY_OPTIONS)
   const [activeTab, setActiveTab] = useState<OutputTab>('bookmarklet')
   const [result, setResult] = useState<CompileResult>(EMPTY_RESULT)
   const [isCompiling, setIsCompiling] = useState<boolean>(true)
   const [lastTrigger, setLastTrigger] = useState<CompileTrigger>('initial')
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false)
+  const [faviconPickerOpen, setFaviconPickerOpen] = useState<boolean>(false)
 
   const [dismissedReverseFor, setDismissedReverseFor] = useState<string | null>(null)
   const [copiedBookmarklet, setCopiedBookmarklet] = useState<boolean>(false)
@@ -159,6 +167,7 @@ export default function App() {
           setTitle(shared.title)
           setCode(shared.code)
           setOptions(shared.options)
+          setFavicon(shared.favicon ? { dataUrl: shared.favicon, source: 'upload' } : null)
           setLoadedFromShare(true)
           setLastTrigger('share')
           const seq = ++compileSeqRef.current
@@ -185,10 +194,18 @@ export default function App() {
     }
   }, [])
 
-  // Keep HTML snippet title synchronized synchronously without re-running Terser
+  // Keep HTML snippet and Netscape Bookmarks HTML synchronized without re-running Terser
+  const faviconDataUrl = favicon?.dataUrl
   const htmlSnippet = result.bookmarkletUrl
-    ? buildHtmlSnippet(title, result.bookmarkletUrl)
+    ? buildHtmlSnippet(title, result.bookmarkletUrl, faviconDataUrl)
     : ''
+  const bookmarksHtml = useMemo(
+    () =>
+      result.bookmarkletUrl
+        ? buildNetscapeBookmarksHtml(title, result.bookmarkletUrl, faviconDataUrl)
+        : '',
+    [title, result.bookmarkletUrl, faviconDataUrl],
+  )
 
   const scheduleCompile = useCallback(
     (nextCode: string, nextOptions: MinifyOptions, trigger: CompileTrigger, immediate: boolean) => {
@@ -228,9 +245,26 @@ export default function App() {
     if (drawerOpen) {
       handleCloseDrawer()
     } else {
+      setFaviconPickerOpen(false)
       setDrawerOpen(true)
     }
   }, [drawerOpen, handleCloseDrawer])
+
+  const handleCloseFaviconPicker = useCallback(() => {
+    setFaviconPickerOpen(false)
+    window.requestAnimationFrame(() => {
+      document.getElementById('btn-favicon-picker')?.focus()
+    })
+  }, [])
+
+  const handleToggleFaviconPicker = useCallback(() => {
+    if (faviconPickerOpen) {
+      handleCloseFaviconPicker()
+    } else {
+      setDrawerOpen(false)
+      setFaviconPickerOpen(true)
+    }
+  }, [faviconPickerOpen, handleCloseFaviconPicker])
 
   const handleCodeChange = useCallback(
     (nextCode: string, source: 'paste' | 'edit') => {
@@ -364,26 +398,47 @@ export default function App() {
     }
   }
 
-  const handleDownloadMinJs = () => {
-    if (!result.minifiedJs) return
-    const safeName = (title.trim() || 'bookmarklet')
+  const getSafeFileStem = (fallback: string) => {
+    const cleaned = (title.trim() || fallback)
       .toLowerCase()
       .replace(/[^a-z0-9-_]+/g, '-')
       .replace(/^-+|-+$/g, '')
-    const blob = new Blob([result.minifiedJs], { type: 'application/javascript;charset=utf-8' })
+    return cleaned || fallback
+  }
+
+  const triggerDownload = (content: string, mimeType: string, fileName: string) => {
+    const blob = new Blob([content], { type: mimeType })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `${safeName || 'script'}.min.js`
+    a.download = fileName
     document.body.appendChild(a)
     a.click()
     document.body.removeChild(a)
     URL.revokeObjectURL(url)
   }
 
+  const handleDownloadMinJs = () => {
+    if (!result.minifiedJs) return
+    triggerDownload(
+      result.minifiedJs,
+      'application/javascript;charset=utf-8',
+      `${getSafeFileStem('script')}.min.js`,
+    )
+  }
+
+  const handleDownloadBookmarksHtml = () => {
+    if (!bookmarksHtml) return
+    triggerDownload(
+      bookmarksHtml,
+      'text/html;charset=utf-8',
+      `${getSafeFileStem('bookmarklet')}-bookmarks.html`,
+    )
+  }
+
   const handleShare = async () => {
     if (!code.trim()) return
-    const hash = await encodeShareHash({ title, code, options })
+    const hash = await encodeShareHash({ title, code, options, favicon: faviconDataUrl })
     const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`
     if (shareUrl.length > 32000) {
       setShareStatus('too-long')
@@ -402,6 +457,7 @@ export default function App() {
 
   const isEmpty = !code.trim()
   const showReverseBanner = isBookmarkletUrl(code) && dismissedReverseFor !== code
+  const canExportBookmarks = Boolean(bookmarksHtml) && !isEmpty && !result.error
 
   return (
     <div className="flex min-h-dvh flex-col bg-[var(--ground)] text-[var(--text)] lg:h-dvh lg:overflow-hidden">
@@ -486,12 +542,16 @@ export default function App() {
           <BookmarkletBar
             title={title}
             bookmarkletUrl={result.bookmarkletUrl}
+            favicon={favicon}
+            faviconPickerOpen={faviconPickerOpen}
             isEmpty={isEmpty}
             hasError={Boolean(result.error)}
             copied={copiedBookmarklet}
             t={t}
             onTitleChange={setTitle}
+            onToggleFaviconPicker={handleToggleFaviconPicker}
             onCopyUrl={handleCopyBookmarklet}
+            onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
           />
 
           <CompressionMeter
@@ -508,6 +568,7 @@ export default function App() {
             bookmarkletUrl={result.bookmarkletUrl}
             minifiedJs={result.minifiedJs}
             htmlSnippet={htmlSnippet}
+            bookmarksHtml={bookmarksHtml}
             isEmpty={isEmpty}
             isCompiling={isCompiling}
             error={result.error}
@@ -516,6 +577,7 @@ export default function App() {
             onTabChange={setActiveTab}
             onCopy={handleCopyOutput}
             onDownloadMinJs={handleDownloadMinJs}
+            onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
             onLoadStarter={() => handleLoadExample(EXAMPLES[0])}
           />
         </div>
@@ -527,6 +589,18 @@ export default function App() {
         t={t}
         onClose={handleCloseDrawer}
         onLoadExample={handleSelectDrawerExample}
+      />
+
+      <FaviconPicker
+        open={faviconPickerOpen}
+        title={title}
+        favicon={favicon}
+        lang={lang}
+        t={t}
+        canExport={canExportBookmarks}
+        onChange={setFavicon}
+        onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
+        onClose={handleCloseFaviconPicker}
       />
     </div>
   )

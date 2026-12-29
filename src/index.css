@@ -42,6 +42,7 @@
   --meter-url: #C41E2B;
 
   --drawer-shadow: -8px 0 24px rgba(12, 35, 64, 0.16);
+  --dialog-shadow: 0 12px 32px rgba(12, 35, 64, 0.22);
   color-scheme: light;
 }
 
@@ -81,6 +82,7 @@
   --meter-url: #F25762;
 
   --drawer-shadow: -8px 0 28px rgba(0, 0, 0, 0.5);
+  --dialog-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
   color-scheme: dark;
 }
 
@@ -161,6 +163,7 @@
   input[type="checkbox"],
   input[type="radio"],
   input[type="file"],
+  input[type="color"],
   input[type="submit"],
   input[type="button"],
   input[type="reset"] {
@@ -192,6 +195,18 @@
 
   to {
     transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes bmk-dialog-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
     opacity: 1;
   }
 }
@@ -270,6 +285,23 @@
 
   .bmk-drawer-panel:not([aria-hidden="true"]) {
     animation: bmk-drawer-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .bmk-dialog-panel {
+    box-shadow: var(--dialog-shadow);
+    animation: bmk-dialog-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Transparency checkerboard strictly inside the 32x32 favicon preview box */
+  .bmk-favicon-checker {
+    background-color: var(--ground);
+    background-image:
+      linear-gradient(45deg, var(--subbar) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--subbar) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--subbar) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--subbar) 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 0 4px, 4px -4px, -4px 0;
   }
 }
 

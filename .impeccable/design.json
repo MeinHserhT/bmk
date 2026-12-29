@@ -630,6 +630,16 @@
         "name": "drawer-dark",
         "value": "-8px 0 28px rgba(0, 0, 0, 0.5)",
         "purpose": "Directional elevation shadow on the right-edge Examples slide-over drawer in Dark mode."
+      },
+      {
+        "name": "dialog-light",
+        "value": "0 12px 32px rgba(12, 35, 64, 0.22)",
+        "purpose": "Balanced elevation shadow on the centered Favicon Picker dialog in Light mode."
+      },
+      {
+        "name": "dialog-dark",
+        "value": "0 16px 36px rgba(0, 0, 0, 0.55)",
+        "purpose": "Balanced elevation shadow on the centered Favicon Picker dialog in Dark mode."
       }
     ],
     "motion": [
@@ -778,6 +788,6 @@
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "4cd1a53a928e0d1f01a6aaa5c08dc5d2b652a212d1753a748f97b03407dc99aa"
+    "digest": "b3ac6d4343c16535f1f2b29c84054dace74ee578bf04caaa1a0b8da091bebde4"
   }
 }

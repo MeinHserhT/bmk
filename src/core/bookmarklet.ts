@@ -1,3 +1,4 @@
+import { isValidPngDataUrl } from './favicon'
 import type { EncodingMode, LengthStatus, MinifyOptions, WrapperMode } from './types'
 
 const utf8Encoder = new TextEncoder()
@@ -406,10 +407,52 @@ export function escapeHtmlText(value: string): string {
     .replace(/>/g, '&gt;')
 }
 
-export function buildHtmlSnippet(title: string, bookmarkletUrl: string): string {
+export function buildHtmlSnippet(
+  title: string,
+  bookmarkletUrl: string,
+  faviconDataUrl?: string,
+): string {
   if (!bookmarkletUrl) return ''
   const label = title.trim() || 'Bookmarklet'
-  return `<a href="${escapeHtmlAttr(bookmarkletUrl)}">${escapeHtmlText(label)}</a>`
+  const iconHtml = isValidPngDataUrl(faviconDataUrl)
+    ? `<img src="${escapeHtmlAttr(faviconDataUrl)}" width="16" height="16" alt="" style="vertical-align:middle;margin-right:4px">`
+    : ''
+  return `<a href="${escapeHtmlAttr(bookmarkletUrl)}">${iconHtml}${escapeHtmlText(label)}</a>`
+}
+
+/**
+ * Generates a Netscape Bookmark File 1 (.html) containing the bookmarklet and its
+ * embedded PNG favicon (`ICON="data:image/png;base64,..."`) for browser import.
+ */
+export function buildNetscapeBookmarksHtml(
+  title: string,
+  bookmarkletUrl: string,
+  faviconDataUrl?: string,
+  addDateSec?: number,
+): string {
+  if (!bookmarkletUrl) return ''
+  const label = title.trim() || 'Bookmarklet'
+  const timestamp =
+    typeof addDateSec === 'number' && Number.isFinite(addDateSec)
+      ? Math.max(0, Math.floor(addDateSec))
+      : Math.floor(Date.now() / 1000)
+  const iconAttr = isValidPngDataUrl(faviconDataUrl)
+    ? ` ICON="${escapeHtmlAttr(faviconDataUrl)}"`
+    : ''
+
+  return [
+    '<!DOCTYPE NETSCAPE-Bookmark-file-1>',
+    '<!-- This is an automatically generated file.',
+    '     It will be read and overwritten.',
+    '     DO NOT EDIT! -->',
+    '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+    '<TITLE>Bookmarks</TITLE>',
+    '<H1>Bookmarks</H1>',
+    '<DL><p>',
+    `    <DT><A HREF="${escapeHtmlAttr(bookmarkletUrl)}" ADD_DATE="${timestamp}"${iconAttr}>${escapeHtmlText(label)}</A>`,
+    '</DL><p>',
+    '',
+  ].join('\n')
 }
 
 export function classifyBookmarkletLength(bytes: number): LengthStatus {
