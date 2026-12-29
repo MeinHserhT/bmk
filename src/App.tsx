@@ -13,13 +13,10 @@ import {
 } from './core/bookmarklet'
 import { minifierClient } from './core/minifierClient'
 import { decodeShareHash, encodeShareHash } from './core/shareUrl'
-import { DEFAULT_MINIFY_OPTIONS } from './core/types'
 import type {
   BookmarkletFavicon,
   CompileResult,
-  CompileTrigger,
   Language,
-  MinifyOptions,
   OutputTab,
   ThemeMode,
 } from './core/types'
@@ -64,7 +61,6 @@ const EMPTY_RESULT: CompileResult = {
   minifiedJs: '',
   bookmarkletBody: '',
   bookmarkletUrl: '',
-  htmlSnippet: '',
   metrics: {
     rawBytes: 0,
     minifiedBytes: 0,
@@ -72,7 +68,6 @@ const EMPTY_RESULT: CompileResult = {
     savedPercent: 0,
     durationMs: 0,
     detectedAsync: false,
-    alreadyWrapped: false,
     lengthStatus: 'safe',
   },
 }
@@ -83,17 +78,14 @@ export default function App() {
   const [title, setTitle] = useState<string>(INITIAL_EXAMPLE.bookmarkletName)
   const [code, setCode] = useState<string>(INITIAL_EXAMPLE.code)
   const [favicon, setFavicon] = useState<BookmarkletFavicon | null>(null)
-  const [options, setOptions] = useState<MinifyOptions>(DEFAULT_MINIFY_OPTIONS)
   const [activeTab, setActiveTab] = useState<OutputTab>('bookmarklet')
   const [result, setResult] = useState<CompileResult>(EMPTY_RESULT)
   const [isCompiling, setIsCompiling] = useState<boolean>(true)
-  const [lastTrigger, setLastTrigger] = useState<CompileTrigger>('initial')
-  const [drawerOpen, setDrawerOpen] = useState<boolean>(false)
-  const [faviconPickerOpen, setFaviconPickerOpen] = useState<boolean>(false)
+  const [lastTriggerIsPaste, setLastTriggerIsPaste] = useState<boolean>(false)
+  const [activeModal, setActiveModal] = useState<'examples' | 'favicon' | null>(null)
 
   const [dismissedReverseFor, setDismissedReverseFor] = useState<string | null>(null)
-  const [copiedBookmarklet, setCopiedBookmarklet] = useState<boolean>(false)
-  const [copiedTab, setCopiedTab] = useState<OutputTab | null>(null)
+  const [copiedTarget, setCopiedTarget] = useState<OutputTab | 'bar' | null>(null)
   const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'too-long'>('idle')
   const [loadedFromShare, setLoadedFromShare] = useState<boolean>(false)
   const [runFeedback, setRunFeedback] = useState<{ kind: 'ok' | 'error'; message: string } | null>(
@@ -103,16 +95,10 @@ export default function App() {
 
   const compileSeqRef = useRef(0)
   const debounceTimerRef = useRef<number | null>(null)
-  const copyBookmarkletTimerRef = useRef<number | null>(null)
-  const copyTabTimerRef = useRef<number | null>(null)
+  const copyTimerRef = useRef<number | null>(null)
   const shareTimerRef = useRef<number | null>(null)
-  const titleRef = useRef(title)
 
   const t = TRANSLATIONS[lang]
-
-  useEffect(() => {
-    titleRef.current = title
-  }, [title])
 
   // Sync theme to document root & localStorage
   useEffect(() => {
@@ -134,30 +120,32 @@ export default function App() {
     }
   }, [lang])
 
-  const executeCompile = useCallback(
-    (source: string, currentTitle: string, currentOptions: MinifyOptions, trigger: CompileTrigger) => {
-      const seq = ++compileSeqRef.current
-      setLastTrigger(trigger)
+  const executeCompile = useCallback((source: string, isPaste: boolean) => {
+    const seq = ++compileSeqRef.current
+    setLastTriggerIsPaste(isPaste)
 
-      if (!source.trim()) {
-        setIsCompiling(false)
-        setResult(EMPTY_RESULT)
-        return
-      }
+    if (!source.trim()) {
+      setIsCompiling(false)
+      setResult(EMPTY_RESULT)
+      return
+    }
 
-      setIsCompiling(true)
-      minifierClient.compile(source, currentTitle, currentOptions).then((compiled) => {
-        if (seq !== compileSeqRef.current) return
-        setResult(compiled)
-        setIsCompiling(false)
-      })
-    },
-    [],
-  )
+    setIsCompiling(true)
+    minifierClient.compile(source).then((compiled) => {
+      if (seq !== compileSeqRef.current) return
+      setResult(compiled)
+      setIsCompiling(false)
+    })
+
+    return () => {
+      if (seq === compileSeqRef.current) compileSeqRef.current++
+    }
+  }, [])
 
   // Hydrate shared URL hash on mount (never auto-executes shared scripts)
   useEffect(() => {
     let active = true
+    let cancelCompile: (() => void) | undefined
     const init = async () => {
       const hash = window.location.hash
       if (hash.startsWith('#bmk=')) {
@@ -166,33 +154,20 @@ export default function App() {
         if (shared) {
           setTitle(shared.title)
           setCode(shared.code)
-          setOptions(shared.options)
           setFavicon(shared.favicon ? { dataUrl: shared.favicon, source: 'upload' } : null)
           setLoadedFromShare(true)
-          setLastTrigger('share')
-          const seq = ++compileSeqRef.current
-          const compiled = await minifierClient.compile(shared.code, shared.title, shared.options)
-          if (!active || seq !== compileSeqRef.current) return
-          setResult(compiled)
-          setIsCompiling(false)
+          cancelCompile = executeCompile(shared.code, false)
           return
         }
       }
-      const seq = ++compileSeqRef.current
-      const compiled = await minifierClient.compile(
-        INITIAL_EXAMPLE.code,
-        INITIAL_EXAMPLE.bookmarkletName,
-        DEFAULT_MINIFY_OPTIONS,
-      )
-      if (!active || seq !== compileSeqRef.current) return
-      setResult(compiled)
-      setIsCompiling(false)
+      cancelCompile = executeCompile(INITIAL_EXAMPLE.code, false)
     }
     void init()
     return () => {
       active = false
+      cancelCompile?.()
     }
-  }, [])
+  }, [executeCompile])
 
   // Keep HTML snippet and Netscape Bookmarks HTML synchronized without re-running Terser
   const faviconDataUrl = favicon?.dataUrl
@@ -207,78 +182,55 @@ export default function App() {
     [title, result.bookmarkletUrl, faviconDataUrl],
   )
 
-  const scheduleCompile = useCallback(
-    (nextCode: string, nextOptions: MinifyOptions, trigger: CompileTrigger, immediate: boolean) => {
-      if (debounceTimerRef.current !== null) {
-        window.clearTimeout(debounceTimerRef.current)
-        debounceTimerRef.current = null
-      }
-      if (immediate) {
-        executeCompile(nextCode, titleRef.current, nextOptions, trigger)
-      } else {
-        setIsCompiling(Boolean(nextCode.trim()))
-        debounceTimerRef.current = window.setTimeout(() => {
-          executeCompile(nextCode, titleRef.current, nextOptions, trigger)
-        }, 220)
-      }
-    },
-    [executeCompile],
-  )
+  const scheduleCompile = (nextCode: string, isPaste: boolean, immediate: boolean) => {
+    if (debounceTimerRef.current !== null) {
+      window.clearTimeout(debounceTimerRef.current)
+      debounceTimerRef.current = null
+    }
+    if (immediate) {
+      executeCompile(nextCode, isPaste)
+    } else {
+      setIsCompiling(Boolean(nextCode.trim()))
+      debounceTimerRef.current = window.setTimeout(() => {
+        executeCompile(nextCode, isPaste)
+      }, 220)
+    }
+  }
 
   useEffect(() => {
     return () => {
       if (debounceTimerRef.current !== null) window.clearTimeout(debounceTimerRef.current)
-      if (copyBookmarkletTimerRef.current !== null) window.clearTimeout(copyBookmarkletTimerRef.current)
-      if (copyTabTimerRef.current !== null) window.clearTimeout(copyTabTimerRef.current)
+      if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current)
       if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current)
     }
   }, [])
 
-  const handleCloseDrawer = useCallback(() => {
-    setDrawerOpen(false)
+  const closeModal = (triggerId: string) => {
+    setActiveModal(null)
     window.requestAnimationFrame(() => {
-      document.getElementById('btn-examples-drawer')?.focus()
+      document.getElementById(triggerId)?.focus()
     })
-  }, [])
+  }
 
-  const handleToggleDrawer = useCallback(() => {
-    if (drawerOpen) {
-      handleCloseDrawer()
+  const toggleModal = (modal: 'examples' | 'favicon', triggerId: string) => {
+    if (activeModal === modal) {
+      closeModal(triggerId)
     } else {
-      setFaviconPickerOpen(false)
-      setDrawerOpen(true)
+      setActiveModal(modal)
     }
-  }, [drawerOpen, handleCloseDrawer])
+  }
 
-  const handleCloseFaviconPicker = useCallback(() => {
-    setFaviconPickerOpen(false)
-    window.requestAnimationFrame(() => {
-      document.getElementById('btn-favicon-picker')?.focus()
-    })
-  }, [])
-
-  const handleToggleFaviconPicker = useCallback(() => {
-    if (faviconPickerOpen) {
-      handleCloseFaviconPicker()
-    } else {
-      setDrawerOpen(false)
-      setFaviconPickerOpen(true)
+  const handleCodeChange = (nextCode: string, source: 'paste' | 'edit') => {
+    setCode(nextCode)
+    setPasteFeedback(null)
+    setRunFeedback(null)
+    if (!isBookmarkletUrl(nextCode)) {
+      setDismissedReverseFor(null)
     }
-  }, [faviconPickerOpen, handleCloseFaviconPicker])
-
-  const handleCodeChange = useCallback(
-    (nextCode: string, source: 'paste' | 'edit') => {
-      setCode(nextCode)
-      setPasteFeedback(null)
-      setRunFeedback(null)
-      if (!isBookmarkletUrl(nextCode)) {
-        setDismissedReverseFor(null)
-      }
-      // Paste runs Terser immediately (0ms debounce); typing uses a 220ms debounce.
-      scheduleCompile(nextCode, options, source, source === 'paste')
-    },
-    [options, scheduleCompile],
-  )
+    const isPaste = source === 'paste'
+    // Paste runs Terser immediately (0ms debounce); typing uses a 220ms debounce.
+    scheduleCompile(nextCode, isPaste, isPaste)
+  }
 
   const handlePasteButton = async () => {
     setPasteFeedback(null)
@@ -292,23 +244,13 @@ export default function App() {
     }
   }
 
-  const handleFormat = async () => {
+  const beautifyCode = async (isPaste: boolean) => {
     if (!code.trim()) return
-    const formatted = await minifierClient.beautify(code)
-    if (formatted.ok && formatted.code) {
-      setCode(formatted.code)
+    const res = await minifierClient.beautify(code)
+    if (res.ok && res.code) {
+      setCode(res.code)
       setDismissedReverseFor(null)
-      scheduleCompile(formatted.code, options, 'edit', true)
-    }
-  }
-
-  const handleReverseDecode = async () => {
-    if (!code.trim()) return
-    const decoded = await minifierClient.beautify(code)
-    if (decoded.code) {
-      setCode(decoded.code)
-      setDismissedReverseFor(null)
-      scheduleCompile(decoded.code, options, 'paste', true)
+      scheduleCompile(res.code, isPaste, true)
     }
   }
 
@@ -328,29 +270,21 @@ export default function App() {
 
   const handleClear = () => {
     setCode('')
-    setOptions(DEFAULT_MINIFY_OPTIONS)
     setRunFeedback(null)
     setPasteFeedback(null)
     setDismissedReverseFor(null)
     setLoadedFromShare(false)
-    scheduleCompile('', DEFAULT_MINIFY_OPTIONS, 'edit', true)
+    scheduleCompile('', false, true)
   }
 
   const handleLoadExample = (example: BookmarkletExample) => {
     setTitle(example.bookmarkletName)
     setCode(example.code)
-    setOptions(DEFAULT_MINIFY_OPTIONS)
     setRunFeedback(null)
     setPasteFeedback(null)
     setDismissedReverseFor(null)
     setLoadedFromShare(false)
-    titleRef.current = example.bookmarkletName
-    scheduleCompile(example.code, DEFAULT_MINIFY_OPTIONS, 'example', true)
-  }
-
-  const handleSelectDrawerExample = (example: BookmarkletExample) => {
-    handleLoadExample(example)
-    handleCloseDrawer()
+    scheduleCompile(example.code, false, true)
   }
 
   const copyToClipboard = async (text: string): Promise<boolean> => {
@@ -374,27 +308,15 @@ export default function App() {
     }
   }
 
-  const handleCopyBookmarklet = async () => {
-    if (!result.bookmarkletUrl) return
-    const ok = await copyToClipboard(result.bookmarkletUrl)
-    if (ok) {
-      setCopiedBookmarklet(true)
-      if (copyBookmarkletTimerRef.current !== null) {
-        window.clearTimeout(copyBookmarkletTimerRef.current)
-      }
-      copyBookmarkletTimerRef.current = window.setTimeout(() => setCopiedBookmarklet(false), 1800)
-    }
-  }
-
-  const handleCopyOutput = async (tab: OutputTab, value: string) => {
+  const handleCopy = async (target: OutputTab | 'bar', value: string) => {
     if (!value) return
     const ok = await copyToClipboard(value)
     if (ok) {
-      setCopiedTab(tab)
-      if (copyTabTimerRef.current !== null) {
-        window.clearTimeout(copyTabTimerRef.current)
+      setCopiedTarget(target)
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current)
       }
-      copyTabTimerRef.current = window.setTimeout(() => setCopiedTab(null), 1800)
+      copyTimerRef.current = window.setTimeout(() => setCopiedTarget(null), 1800)
     }
   }
 
@@ -438,7 +360,7 @@ export default function App() {
 
   const handleShare = async () => {
     if (!code.trim()) return
-    const hash = await encodeShareHash({ title, code, options, favicon: faviconDataUrl })
+    const hash = await encodeShareHash({ title, code, favicon: faviconDataUrl })
     const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`
     if (shareUrl.length > 32000) {
       setShareStatus('too-long')
@@ -470,10 +392,10 @@ export default function App() {
         lang={lang}
         theme={theme}
         exampleCount={EXAMPLES.length}
-        drawerOpen={drawerOpen}
+        drawerOpen={activeModal === 'examples'}
         shareStatus={shareStatus}
         canShare={!isEmpty}
-        onToggleDrawer={handleToggleDrawer}
+        onToggleDrawer={() => toggleModal('examples', 'btn-examples-drawer')}
         onToggleLang={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onShare={handleShare}
@@ -529,10 +451,10 @@ export default function App() {
             canFormat={!isEmpty}
             onChange={handleCodeChange}
             onPasteButton={handlePasteButton}
-            onFormat={handleFormat}
+            onFormat={() => beautifyCode(false)}
             onRunCode={handleRunCode}
             onClear={handleClear}
-            onReverseDecode={handleReverseDecode}
+            onReverseDecode={() => beautifyCode(true)}
             onDismissReverse={() => setDismissedReverseFor(code)}
             onDismissRunFeedback={() => setRunFeedback(null)}
           />
@@ -543,14 +465,14 @@ export default function App() {
             title={title}
             bookmarkletUrl={result.bookmarkletUrl}
             favicon={favicon}
-            faviconPickerOpen={faviconPickerOpen}
+            faviconPickerOpen={activeModal === 'favicon'}
             isEmpty={isEmpty}
             hasError={Boolean(result.error)}
-            copied={copiedBookmarklet}
+            copied={copiedTarget === 'bar'}
             t={t}
             onTitleChange={setTitle}
-            onToggleFaviconPicker={handleToggleFaviconPicker}
-            onCopyUrl={handleCopyBookmarklet}
+            onToggleFaviconPicker={() => toggleModal('favicon', 'btn-favicon-picker')}
+            onCopyUrl={() => handleCopy('bar', result.bookmarkletUrl)}
             onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
           />
 
@@ -559,7 +481,7 @@ export default function App() {
             isCompiling={isCompiling}
             hasError={Boolean(result.error)}
             isEmpty={isEmpty}
-            lastTrigger={lastTrigger}
+            isPaste={lastTriggerIsPaste}
             t={t}
           />
 
@@ -572,10 +494,10 @@ export default function App() {
             isEmpty={isEmpty}
             isCompiling={isCompiling}
             error={result.error}
-            copiedTab={copiedTab}
+            copiedTab={copiedTarget === 'bar' ? null : copiedTarget}
             t={t}
             onTabChange={setActiveTab}
-            onCopy={handleCopyOutput}
+            onCopy={handleCopy}
             onDownloadMinJs={handleDownloadMinJs}
             onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
             onLoadStarter={() => handleLoadExample(EXAMPLES[0])}
@@ -584,15 +506,15 @@ export default function App() {
       </main>
 
       <ExamplesDrawer
-        open={drawerOpen}
+        open={activeModal === 'examples'}
         lang={lang}
         t={t}
-        onClose={handleCloseDrawer}
-        onLoadExample={handleSelectDrawerExample}
+        onClose={() => closeModal('btn-examples-drawer')}
+        onLoadExample={handleLoadExample}
       />
 
       <FaviconPicker
-        open={faviconPickerOpen}
+        open={activeModal === 'favicon'}
         title={title}
         favicon={favicon}
         lang={lang}
@@ -600,7 +522,7 @@ export default function App() {
         canExport={canExportBookmarks}
         onChange={setFavicon}
         onDownloadBookmarksHtml={handleDownloadBookmarksHtml}
-        onClose={handleCloseFaviconPicker}
+        onClose={() => closeModal('btn-favicon-picker')}
       />
     </div>
   )

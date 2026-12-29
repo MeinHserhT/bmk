@@ -1,14 +1,14 @@
 import { minify } from 'terser'
-import type { CompressOptions, FormatOptions, MinifyOptions as TerserOptions } from 'terser'
+import type { MinifyOptions as TerserOptions } from 'terser'
 import {
-  buildHtmlSnippet,
   classifyBookmarkletLength,
   decodeBookmarkletUrl,
   encodeBookmarklet,
   getUtf8ByteLength,
+  isBookmarkletUrl,
   wrapSource,
 } from './bookmarklet'
-import type { CompileError, CompileMetrics, CompileResult, MinifyOptions } from './types'
+import type { CompileError, CompileMetrics, CompileResult } from './types'
 
 function extractTerserError(err: unknown): CompileError {
   if (err && typeof err === 'object') {
@@ -24,32 +24,26 @@ function extractTerserError(err: unknown): CompileError {
   }
 }
 
-function buildTerserConfig(options: MinifyOptions, preserveExpressionValue: boolean): TerserOptions {
-  const compress: boolean | CompressOptions = options.compress
-    ? {
-        ecma: options.ecma,
-        dead_code: true,
-        drop_console: options.dropConsole,
-        evaluate: true,
-        unused: true,
-        booleans_as_integers: false,
-        passes: 2,
-        negate_iife: false,
-        expression: preserveExpressionValue,
-      }
-    : false
-
-  const format: FormatOptions = {
-    ecma: options.ecma,
-    comments: options.stripComments ? false : 'all',
-    ascii_only: false,
-  }
-
+function buildTerserConfig(preserveExpressionValue: boolean): TerserOptions {
   return {
-    ecma: options.ecma,
-    compress,
-    mangle: options.mangle,
-    format,
+    ecma: 2020,
+    compress: {
+      ecma: 2020,
+      dead_code: true,
+      drop_console: false,
+      evaluate: true,
+      unused: true,
+      booleans_as_integers: false,
+      passes: 2,
+      negate_iife: false,
+      expression: preserveExpressionValue,
+    },
+    mangle: true,
+    format: {
+      ecma: 2020,
+      comments: false,
+      ascii_only: false,
+    },
   }
 }
 
@@ -65,16 +59,11 @@ function emptyMetrics(): CompileMetrics {
     savedPercent: 0,
     durationMs: 0,
     detectedAsync: false,
-    alreadyWrapped: false,
     lengthStatus: 'safe',
   }
 }
 
-export async function compileBookmarkletSource(
-  source: string,
-  title: string,
-  options: MinifyOptions,
-): Promise<CompileResult> {
+export async function compileBookmarkletSource(source: string): Promise<CompileResult> {
   const start = performance.now()
   const rawBytes = getUtf8ByteLength(source)
 
@@ -84,89 +73,49 @@ export async function compileBookmarkletSource(
       minifiedJs: '',
       bookmarkletBody: '',
       bookmarkletUrl: '',
-      htmlSnippet: '',
       metrics: emptyMetrics(),
     }
   }
 
-  let wrapInfo = wrapSource(source, options)
-  const bookmarkletTerserConfig = buildTerserConfig(options, options.wrapper !== 'none')
-  const pureTerserConfig = buildTerserConfig(options, false)
+  let wrapInfo = wrapSource(source)
 
   try {
     // 1. Compile the bookmarklet payload first (retains exact syntax feedback on source).
     let bookmarkletOutput: string
     try {
-      const res = await minify(wrapInfo.wrapped, bookmarkletTerserConfig)
+      const res = await minify(wrapInfo.wrapped, buildTerserConfig(true))
       bookmarkletOutput = stripTrailingSemicolon(res.code ?? '')
     } catch (firstErr) {
-      // Fallback: if user wrote top-level `await` in a pattern our fast scanner missed
-      // and wrapper is `auto`, retry with async-iife cleanly.
+      // Fallback: if user wrote top-level `await` in a pattern our fast scanner missed,
+      // retry wrapped in an async IIFE cleanly.
       const parsedErr = extractTerserError(firstErr)
-      if (
-        options.wrapper === 'auto' &&
-        !wrapInfo.detectedAsync &&
-        /await/i.test(parsedErr.message)
-      ) {
-        wrapInfo = wrapSource(source, { ...options, wrapper: 'async-iife' })
-        const retryRes = await minify(wrapInfo.wrapped, bookmarkletTerserConfig)
+      if (!wrapInfo.detectedAsync && /await/i.test(parsedErr.message)) {
+        wrapInfo = wrapSource(source, true)
+        const retryRes = await minify(wrapInfo.wrapped, buildTerserConfig(true))
         bookmarkletOutput = stripTrailingSemicolon(retryRes.code ?? '')
       } else {
-        // Adjust line number if we prepended the wrapper line (`void (() => {\n...`).
-        const wrapperPrependedLine =
-          options.wrapper !== 'none' && !(options.wrapper === 'auto' && wrapInfo.alreadyWrapped)
-        const adjustedLine =
-          wrapperPrependedLine && typeof parsedErr.line === 'number' && parsedErr.line > 1
-            ? parsedErr.line - 1
-            : parsedErr.line
-        return {
-          ok: false,
-          minifiedJs: '',
-          bookmarkletBody: '',
-          bookmarkletUrl: '',
-          htmlSnippet: '',
-          metrics: {
-            ...emptyMetrics(),
-            rawBytes,
-            durationMs: Math.max(0, Math.round((performance.now() - start) * 10) / 10),
-            detectedAsync: wrapInfo.detectedAsync,
-            alreadyWrapped: wrapInfo.alreadyWrapped,
-          },
-          error: {
-            ...parsedErr,
-            line: adjustedLine,
-          },
-        }
+        throw firstErr
       }
     }
 
     // Safety guard: ensure wrapped bookmarklets always evaluate to undefined so browsers
     // never overwrite the active page DOM with a returned value or "[object Promise]".
-    if (
-      options.wrapper !== 'none' &&
-      bookmarkletOutput &&
-      !/^void[\s(]/.test(bookmarkletOutput)
-    ) {
+    if (bookmarkletOutput && !/^void[\s(]/.test(bookmarkletOutput)) {
       bookmarkletOutput = `void ${bookmarkletOutput}`
     }
 
     // 2. Compile pure Toptal-style minified JS of the raw source.
     let pureMinifiedJs: string
-    if (options.wrapper === 'none') {
+    try {
+      const pureRes = await minify(source.trim(), buildTerserConfig(false))
+      pureMinifiedJs = (pureRes.code ?? '').trim()
+    } catch {
+      // Valid inside function scope (e.g. top-level await or top-level return):
+      // fall back to the compiled bookmarklet body as the pure minified output.
       pureMinifiedJs = bookmarkletOutput
-    } else {
-      try {
-        const pureRes = await minify(source.trim(), pureTerserConfig)
-        pureMinifiedJs = (pureRes.code ?? '').trim()
-      } catch {
-        // Valid inside function scope (e.g. top-level await or top-level return):
-        // fall back to the compiled bookmarklet body as the pure minified output.
-        pureMinifiedJs = bookmarkletOutput
-      }
     }
 
-    const bookmarkletUrl = encodeBookmarklet(bookmarkletOutput, options.encoding)
-    const htmlSnippet = buildHtmlSnippet(title, bookmarkletUrl)
+    const bookmarkletUrl = encodeBookmarklet(bookmarkletOutput)
     const minifiedBytes = getUtf8ByteLength(pureMinifiedJs || bookmarkletOutput)
     const bookmarkletBytes = getUtf8ByteLength(bookmarkletUrl)
     const savedPercent =
@@ -178,7 +127,6 @@ export async function compileBookmarkletSource(
       minifiedJs: pureMinifiedJs,
       bookmarkletBody: bookmarkletOutput,
       bookmarkletUrl,
-      htmlSnippet,
       metrics: {
         rawBytes,
         minifiedBytes,
@@ -186,34 +134,40 @@ export async function compileBookmarkletSource(
         savedPercent,
         durationMs,
         detectedAsync: wrapInfo.detectedAsync,
-        alreadyWrapped: wrapInfo.alreadyWrapped,
         lengthStatus: classifyBookmarkletLength(bookmarkletBytes),
       },
     }
   } catch (err) {
+    const parsedErr = extractTerserError(err)
+    // Adjust line number if we prepended the wrapper line (`void (() => {\n...` or async retry).
+    const adjustedLine =
+      !wrapInfo.alreadyWrapped && typeof parsedErr.line === 'number' && parsedErr.line > 1
+        ? parsedErr.line - 1
+        : parsedErr.line
     return {
       ok: false,
       minifiedJs: '',
       bookmarkletBody: '',
       bookmarkletUrl: '',
-      htmlSnippet: '',
       metrics: {
         ...emptyMetrics(),
         rawBytes,
         durationMs: Math.max(0, Math.round((performance.now() - start) * 10) / 10),
         detectedAsync: wrapInfo.detectedAsync,
-        alreadyWrapped: wrapInfo.alreadyWrapped,
       },
-      error: extractTerserError(err),
+      error: {
+        ...parsedErr,
+        line: adjustedLine,
+      },
     }
   }
 }
 
 export async function beautifyJavaScript(
   input: string,
-  decodeIfBookmarklet = false,
 ): Promise<{ ok: boolean; code: string; error?: string }> {
-  const prepared = decodeIfBookmarklet ? decodeBookmarkletUrl(input) : input.trim()
+  const isBmk = isBookmarkletUrl(input)
+  const prepared = isBmk ? decodeBookmarkletUrl(input) : input.trim()
   if (!prepared) {
     return { ok: true, code: '' }
   }
@@ -246,7 +200,7 @@ export async function beautifyJavaScript(
       // Return best-effort decoded text if unparseable
     }
     return {
-      ok: decodeIfBookmarklet,
+      ok: isBmk,
       code: prepared,
       error: 'Could not format JavaScript due to syntax error',
     }

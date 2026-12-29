@@ -10,7 +10,7 @@ workerScope.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const msg = event.data
 
   if (msg.type === 'compile') {
-    const result = await compileBookmarkletSource(msg.code, msg.title, msg.options)
+    const result = await compileBookmarkletSource(msg.code)
     workerScope.postMessage({
       type: 'compile-result',
       requestId: msg.requestId,
@@ -20,7 +20,7 @@ workerScope.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   }
 
   if (msg.type === 'beautify') {
-    const result = await beautifyJavaScript(msg.code, true)
+    const result = await beautifyJavaScript(msg.code)
     workerScope.postMessage({
       type: 'beautify-result',
       requestId: msg.requestId,

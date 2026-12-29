@@ -42,45 +42,51 @@ const errorLineField = StateField.define<DecorationSet>({
   provide: (f) => EditorView.decorations.from(f),
 })
 
-const lightHighlight = HighlightStyle.define([
-  {
-    tag: [
-      tags.keyword,
-      tags.controlKeyword,
-      tags.operatorKeyword,
-      tags.definitionKeyword,
-      tags.moduleKeyword,
-    ],
-    color: '#0C2340',
-    fontWeight: '600',
-  },
-  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#13653E' },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#B91C28' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748B', fontStyle: 'italic' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#1D4ED8' },
-  { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#0F1E33' },
-  { tag: [tags.operator, tags.punctuation, tags.bracket], color: '#475A73' },
-])
+const lightHighlight = syntaxHighlighting(
+  HighlightStyle.define([
+    {
+      tag: [
+        tags.keyword,
+        tags.controlKeyword,
+        tags.operatorKeyword,
+        tags.definitionKeyword,
+        tags.moduleKeyword,
+      ],
+      color: '#0C2340',
+      fontWeight: '600',
+    },
+    { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#13653E' },
+    { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#B91C28' },
+    { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748B', fontStyle: 'italic' },
+    { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#1D4ED8' },
+    { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#0F1E33' },
+    { tag: [tags.operator, tags.punctuation, tags.bracket], color: '#475A73' },
+  ]),
+  { fallback: true },
+)
 
-const darkHighlight = HighlightStyle.define([
-  {
-    tag: [
-      tags.keyword,
-      tags.controlKeyword,
-      tags.operatorKeyword,
-      tags.definitionKeyword,
-      tags.moduleKeyword,
-    ],
-    color: '#7CB2F5',
-    fontWeight: '600',
-  },
-  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#6EE7B7' },
-  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#F6747D' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#7C8FA6', fontStyle: 'italic' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#FCD34D' },
-  { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#EDF2F8' },
-  { tag: [tags.operator, tags.punctuation, tags.bracket], color: '#95A8C0' },
-])
+const darkHighlight = syntaxHighlighting(
+  HighlightStyle.define([
+    {
+      tag: [
+        tags.keyword,
+        tags.controlKeyword,
+        tags.operatorKeyword,
+        tags.definitionKeyword,
+        tags.moduleKeyword,
+      ],
+      color: '#7CB2F5',
+      fontWeight: '600',
+    },
+    { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#6EE7B7' },
+    { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#F6747D' },
+    { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#7C8FA6', fontStyle: 'italic' },
+    { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#FCD34D' },
+    { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#EDF2F8' },
+    { tag: [tags.operator, tags.punctuation, tags.bracket], color: '#95A8C0' },
+  ]),
+  { fallback: true },
+)
 
 export interface CodeEditorProps {
   value: string
@@ -130,16 +136,7 @@ export function CodeEditor({
   }, [onChange])
 
   const themeCompartment = useMemo(() => new Compartment(), [])
-  const placeholderCompartment = useMemo(() => new Compartment(), [])
-  const ariaLabelCompartment = useMemo(() => new Compartment(), [])
-
-  const highlightExtension = useMemo(
-    () =>
-      syntaxHighlighting(theme === 'dark' ? darkHighlight : lightHighlight, {
-        fallback: true,
-      }),
-    [theme],
-  )
+  const i18nCompartment = useMemo(() => new Compartment(), [])
 
   useEffect(() => {
     const parent = containerRef.current
@@ -158,14 +155,12 @@ export function CodeEditor({
           javascript(),
           errorLineField,
           EditorView.lineWrapping,
-          ariaLabelCompartment.of(
-            EditorView.contentAttributes.of({
-              'aria-label': t.editorLabel,
-            }),
-          ),
           keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-          themeCompartment.of(highlightExtension),
-          placeholderCompartment.of(cmPlaceholder(t.editorPlaceholder)),
+          themeCompartment.of(theme === 'dark' ? darkHighlight : lightHighlight),
+          i18nCompartment.of([
+            EditorView.contentAttributes.of({ 'aria-label': t.editorLabel }),
+            cmPlaceholder(t.editorPlaceholder),
+          ]),
           EditorView.updateListener.of((update) => {
             if (!update.docChanged) return
             const isExternal = update.transactions.some((tr) => tr.isUserEvent('bmk.external'))
@@ -203,29 +198,20 @@ export function CodeEditor({
     const view = viewRef.current
     if (!view) return
     view.dispatch({
-      effects: themeCompartment.reconfigure(highlightExtension),
+      effects: themeCompartment.reconfigure(theme === 'dark' ? darkHighlight : lightHighlight),
     })
-  }, [highlightExtension, themeCompartment])
+  }, [theme, themeCompartment])
 
   useEffect(() => {
     const view = viewRef.current
     if (!view) return
     view.dispatch({
-      effects: placeholderCompartment.reconfigure(cmPlaceholder(t.editorPlaceholder)),
+      effects: i18nCompartment.reconfigure([
+        EditorView.contentAttributes.of({ 'aria-label': t.editorLabel }),
+        cmPlaceholder(t.editorPlaceholder),
+      ]),
     })
-  }, [placeholderCompartment, t.editorPlaceholder])
-
-  useEffect(() => {
-    const view = viewRef.current
-    if (!view) return
-    view.dispatch({
-      effects: ariaLabelCompartment.reconfigure(
-        EditorView.contentAttributes.of({
-          'aria-label': t.editorLabel,
-        }),
-      ),
-    })
-  }, [ariaLabelCompartment, t.editorLabel])
+  }, [i18nCompartment, t.editorLabel, t.editorPlaceholder])
 
   useEffect(() => {
     const view = viewRef.current

@@ -1,4 +1,4 @@
-import type { CompileResult, MinifyOptions, WorkerResponse } from './types'
+import type { CompileResult, WorkerResponse } from './types'
 
 interface PendingCompile {
   kind: 'compile'
@@ -53,11 +53,11 @@ class MinifierClient {
     }
   }
 
-  async compile(code: string, title: string, options: MinifyOptions): Promise<CompileResult> {
+  async compile(code: string): Promise<CompileResult> {
     const worker = this.ensureWorker()
     if (!worker) {
       const { compileBookmarkletSource } = await import('./compileCore')
-      return compileBookmarkletSource(code, title, options)
+      return compileBookmarkletSource(code)
     }
 
     const requestId = this.nextRequestId++
@@ -67,8 +67,6 @@ class MinifierClient {
         type: 'compile',
         requestId,
         code,
-        title,
-        options,
       })
     })
   }
@@ -77,7 +75,7 @@ class MinifierClient {
     const worker = this.ensureWorker()
     if (!worker) {
       const { beautifyJavaScript } = await import('./compileCore')
-      return beautifyJavaScript(code, true)
+      return beautifyJavaScript(code)
     }
 
     const requestId = this.nextRequestId++
@@ -89,12 +87,6 @@ class MinifierClient {
         code,
       })
     })
-  }
-
-  terminate(): void {
-    this.worker?.terminate()
-    this.worker = null
-    this.pending.clear()
   }
 }
 

@@ -35,6 +35,27 @@ export function BookmarkletBar({
   const isReady = Boolean(bookmarkletUrl) && !hasError && !isEmpty
   const displayLabel = title.trim() || 'Bookmarklet'
 
+  const tagContent = (
+    <>
+      <GripIcon className="h-3.5 w-3.5 shrink-0" />
+      {favicon && (
+        <img
+          src={favicon.dataUrl}
+          width={16}
+          height={16}
+          alt=""
+          className="h-4 w-4 shrink-0 rounded-[2px] object-contain"
+          style={
+            isReady
+              ? { outline: '1px solid color-mix(in srgb, var(--accent-ink) 55%, transparent)' }
+              : undefined
+          }
+        />
+      )}
+      <span className="truncate">{displayLabel}</span>
+    </>
+  )
+
   return (
     <section
       aria-label={t.titleLabel}
@@ -82,7 +103,7 @@ export function BookmarkletBar({
           type="text"
           value={title}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder={t.titlePlaceholder}
+          placeholder={t.titleLabel}
           className="min-h-[44px] sm:min-h-[36px] min-w-[110px] flex-1 max-w-[200px] rounded-[3px] border border-[var(--border-strong)] bg-[var(--pane-alt)] px-2.5 text-xs font-medium text-[var(--text)] placeholder:text-[var(--muted)]"
         />
 
@@ -93,20 +114,7 @@ export function BookmarkletBar({
             title={t.dragTitleHint}
             className="bmk-drag-tag inline-flex min-h-[44px] sm:min-h-[36px] max-w-[200px] items-center gap-1.5 rounded-[4px] px-3 text-xs font-semibold no-underline"
           >
-            <GripIcon className="h-3.5 w-3.5 shrink-0" />
-            {favicon && (
-              <img
-                src={favicon.dataUrl}
-                width={16}
-                height={16}
-                alt=""
-                className="h-4 w-4 shrink-0 rounded-[2px] object-contain"
-                style={{
-                  outline: '1px solid color-mix(in srgb, var(--accent-ink) 55%, transparent)',
-                }}
-              />
-            )}
-            <span className="truncate">{displayLabel}</span>
+            {tagContent}
           </BookmarkletLink>
         ) : (
           <span
@@ -114,17 +122,7 @@ export function BookmarkletBar({
             aria-disabled="true"
             className="inline-flex min-h-[44px] sm:min-h-[36px] max-w-[200px] items-center gap-1.5 rounded-[4px] border border-[var(--border-strong)] bg-[var(--subbar)] px-3 text-xs font-semibold text-[var(--muted)] opacity-60"
           >
-            <GripIcon className="h-3.5 w-3.5 shrink-0" />
-            {favicon && (
-              <img
-                src={favicon.dataUrl}
-                width={16}
-                height={16}
-                alt=""
-                className="h-4 w-4 shrink-0 rounded-[2px] object-contain"
-              />
-            )}
-            <span className="truncate">{displayLabel}</span>
+            {tagContent}
           </span>
         )}
 
