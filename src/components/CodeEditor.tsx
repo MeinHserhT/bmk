@@ -43,26 +43,46 @@ const errorLineField = StateField.define<DecorationSet>({
 })
 
 const lightHighlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#9A2F0E', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#15693B' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#0E5A8A' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#666057', fontStyle: 'italic' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#7A4212' },
-  { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#181715' },
-  { tag: [tags.operator, tags.punctuation], color: '#544F47' },
+  {
+    tag: [
+      tags.keyword,
+      tags.controlKeyword,
+      tags.operatorKeyword,
+      tags.definitionKeyword,
+      tags.moduleKeyword,
+    ],
+    color: '#0C2340',
+    fontWeight: '600',
+  },
+  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#13653E' },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#B91C28' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#64748B', fontStyle: 'italic' },
+  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#1D4ED8' },
+  { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#0F1E33' },
+  { tag: [tags.operator, tags.punctuation, tags.bracket], color: '#475A73' },
 ])
 
 const darkHighlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: '#F5956E', fontWeight: '600' },
-  { tag: [tags.string, tags.special(tags.string)], color: '#86EFAC' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#7DD3FC' },
-  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#A8A095', fontStyle: 'italic' },
+  {
+    tag: [
+      tags.keyword,
+      tags.controlKeyword,
+      tags.operatorKeyword,
+      tags.definitionKeyword,
+      tags.moduleKeyword,
+    ],
+    color: '#7CB2F5',
+    fontWeight: '600',
+  },
+  { tag: [tags.string, tags.special(tags.string), tags.regexp], color: '#6EE7B7' },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: '#F6747D' },
+  { tag: [tags.comment, tags.lineComment, tags.blockComment], color: '#7C8FA6', fontStyle: 'italic' },
   { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#FCD34D' },
-  { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#F3F0EA' },
-  { tag: [tags.operator, tags.punctuation], color: '#B3ACA0' },
+  { tag: [tags.definition(tags.variableName), tags.variableName, tags.propertyName], color: '#EDF2F8' },
+  { tag: [tags.operator, tags.punctuation, tags.bracket], color: '#95A8C0' },
 ])
 
-interface CodeEditorProps {
+export interface CodeEditorProps {
   value: string
   theme: ThemeMode
   t: Translations
@@ -104,12 +124,14 @@ export function CodeEditor({
   const containerRef = useRef<HTMLDivElement | null>(null)
   const viewRef = useRef<EditorView | null>(null)
   const onChangeRef = useRef(onChange)
+
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
 
   const themeCompartment = useMemo(() => new Compartment(), [])
   const placeholderCompartment = useMemo(() => new Compartment(), [])
+  const ariaLabelCompartment = useMemo(() => new Compartment(), [])
 
   const highlightExtension = useMemo(
     () =>
@@ -136,9 +158,11 @@ export function CodeEditor({
           javascript(),
           errorLineField,
           EditorView.lineWrapping,
-          EditorView.contentAttributes.of({
-            'aria-label': t.editorLabel,
-          }),
+          ariaLabelCompartment.of(
+            EditorView.contentAttributes.of({
+              'aria-label': t.editorLabel,
+            }),
+          ),
           keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
           themeCompartment.of(highlightExtension),
           placeholderCompartment.of(cmPlaceholder(t.editorPlaceholder)),
@@ -195,6 +219,18 @@ export function CodeEditor({
     const view = viewRef.current
     if (!view) return
     view.dispatch({
+      effects: ariaLabelCompartment.reconfigure(
+        EditorView.contentAttributes.of({
+          'aria-label': t.editorLabel,
+        }),
+      ),
+    })
+  }, [ariaLabelCompartment, t.editorLabel])
+
+  useEffect(() => {
+    const view = viewRef.current
+    if (!view) return
+    view.dispatch({
       effects: setErrorLineEffect.of(error?.line ?? null),
     })
   }, [error?.line])
@@ -202,28 +238,14 @@ export function CodeEditor({
   return (
     <section
       aria-labelledby="editor-heading"
-      className="flex min-w-0 flex-col rounded-[10px] border"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-default)',
-        boxShadow: 'var(--shadow-panel)',
-      }}
+      className="flex min-w-0 min-h-0 flex-1 flex-col bg-[var(--ground)] lg:h-full"
     >
-      <div
-        className="flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 sm:px-4"
-        style={{
-          backgroundColor: 'var(--bg-subtle)',
-          borderColor: 'var(--border-default)',
-          borderTopLeftRadius: '9px',
-          borderTopRightRadius: '9px',
-        }}
-      >
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--subbar)] px-3 py-1.5 sm:px-4 lg:min-h-[53px]">
         <h2
           id="editor-heading"
-          className="m-0 text-sm font-semibold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
+          className="m-0 text-xs font-semibold tracking-tight text-[var(--text)]"
         >
-          {t.editorHeading}
+          {t.sourcePaneTitle}
         </h2>
 
         <div className="flex flex-wrap items-center gap-1.5">
@@ -231,12 +253,7 @@ export function CodeEditor({
             type="button"
             id="btn-paste-code"
             onClick={onPasteButton}
-            className="inline-flex min-h-[44px] sm:min-h-[36px] items-center rounded-[6px] border px-3 text-xs font-medium transition-colors"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-primary)',
-            }}
+            className="inline-flex min-h-[44px] sm:min-h-[30px] items-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--ground)] px-2.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--pane-alt)]"
           >
             {t.pasteBtn}
           </button>
@@ -246,12 +263,7 @@ export function CodeEditor({
             id="btn-format-code"
             onClick={onFormat}
             disabled={!canFormat}
-            className="inline-flex min-h-[44px] sm:min-h-[36px] items-center rounded-[6px] border px-3 text-xs font-medium transition-colors disabled:opacity-45"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-primary)',
-            }}
+            className="inline-flex min-h-[44px] sm:min-h-[30px] items-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--ground)] px-2.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--pane-alt)] disabled:opacity-45 disabled:hover:bg-[var(--ground)]"
           >
             {t.formatBtn}
           </button>
@@ -261,14 +273,9 @@ export function CodeEditor({
             id="btn-run-code"
             onClick={onRunCode}
             disabled={!canRun}
-            className="inline-flex min-h-[44px] sm:min-h-[36px] items-center gap-1.5 rounded-[6px] border px-3 text-xs font-semibold transition-colors disabled:opacity-45"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--accent-text)',
-            }}
+            className="inline-flex min-h-[44px] sm:min-h-[30px] items-center gap-1.5 rounded-[3px] border border-[var(--border-strong)] bg-[var(--ground)] px-2.5 text-xs font-semibold text-[var(--accent-text)] transition-colors hover:bg-[var(--pane-alt)] disabled:opacity-45 disabled:hover:bg-[var(--ground)]"
           >
-            <PlayIcon className="h-3.5 w-3.5" />
+            <PlayIcon className="h-3.5 w-3.5 shrink-0" />
             <span>{t.runBtn}</span>
           </button>
 
@@ -277,12 +284,7 @@ export function CodeEditor({
             id="btn-clear-code"
             onClick={onClear}
             disabled={!value}
-            className="inline-flex min-h-[44px] sm:min-h-[36px] items-center rounded-[6px] border px-3 text-xs font-medium transition-colors disabled:opacity-45"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-secondary)',
-            }}
+            className="inline-flex min-h-[44px] sm:min-h-[30px] items-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--ground)] px-2.5 text-xs font-medium text-[var(--muted)] transition-colors hover:bg-[var(--pane-alt)] hover:text-[var(--text)] disabled:opacity-45 disabled:hover:bg-[var(--ground)] disabled:hover:text-[var(--muted)]"
           >
             {t.clearBtn}
           </button>
@@ -294,39 +296,25 @@ export function CodeEditor({
           id="reverse-decode-banner"
           role="region"
           aria-live="polite"
-          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-sm"
-          style={{
-            backgroundColor: 'var(--accent-tint)',
-            borderColor: 'var(--border-default)',
-            color: 'var(--accent-tint-text)',
-          }}
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--navy-tint)] px-3 py-2 text-xs text-[var(--navy-tint-text)] sm:px-4"
         >
-          <span className="font-medium">{t.reverseBannerTitle}</span>
-          <div className="flex flex-wrap items-center gap-2">
+          <span className="font-medium">{t.reverseBannerText}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
               id="btn-reverse-decode"
               onClick={onReverseDecode}
-              className="inline-flex min-h-[44px] sm:min-h-[36px] items-center rounded-[6px] px-3 text-xs font-semibold"
-              style={{
-                backgroundColor: 'var(--accent)',
-                color: 'var(--accent-ink)',
-              }}
+              className="inline-flex min-h-[44px] sm:min-h-[30px] items-center rounded-[3px] bg-[var(--accent)] px-2.5 text-xs font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-hover)]"
             >
-              {t.reverseBannerAction}
+              {t.reverseDecodeBtn}
             </button>
             <button
               type="button"
               id="btn-reverse-ignore"
               onClick={onDismissReverse}
-              className="inline-flex min-h-[44px] sm:min-h-[36px] items-center rounded-[6px] border px-3 text-xs font-medium"
-              style={{
-                backgroundColor: 'var(--bg-surface)',
-                borderColor: 'var(--border-strong)',
-                color: 'var(--text-primary)',
-              }}
+              className="inline-flex min-h-[44px] sm:min-h-[30px] items-center rounded-[3px] border border-[var(--border-strong)] bg-[var(--ground)] px-2.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--pane-alt)]"
             >
-              {t.reverseBannerIgnore}
+              {t.reverseIgnoreBtn}
             </button>
           </div>
         </div>
@@ -335,12 +323,7 @@ export function CodeEditor({
       {pasteFeedback && (
         <div
           role="alert"
-          className="flex items-center gap-2 border-b px-4 py-2 text-xs font-medium"
-          style={{
-            backgroundColor: 'var(--status-warning-bg)',
-            borderColor: 'var(--border-default)',
-            color: 'var(--status-warning)',
-          }}
+          className="flex shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--status-warn-bg)] px-3 py-2 text-xs font-medium text-[var(--status-warn)] sm:px-4"
         >
           <AlertIcon className="h-4 w-4 shrink-0" />
           <span>{pasteFeedback}</span>
@@ -350,29 +333,24 @@ export function CodeEditor({
       <div
         ref={containerRef}
         id="code-editor"
-        className="bmk-cm-wrapper min-w-0 flex-1 overflow-hidden rounded-b-[9px]"
+        className="bmk-cm-wrapper min-w-0 min-h-0 flex-1 overflow-hidden"
       />
 
       {runFeedback && (
         <div
           id="run-feedback-banner"
           role={runFeedback.kind === 'error' ? 'alert' : 'status'}
-          className="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs font-medium"
-          style={{
-            backgroundColor:
-              runFeedback.kind === 'error' ? 'var(--status-error-bg)' : 'var(--status-success-bg)',
-            borderColor: 'var(--border-default)',
-            color: runFeedback.kind === 'error' ? 'var(--status-error)' : 'var(--status-success)',
-            borderBottomLeftRadius: '9px',
-            borderBottomRightRadius: '9px',
-          }}
+          className={`flex shrink-0 items-center justify-between gap-2 border-t border-[var(--border)] px-3 py-2 text-xs font-medium sm:px-4 ${
+            runFeedback.kind === 'error'
+              ? 'bg-[var(--status-err-bg)] text-[var(--status-err)]'
+              : 'bg-[var(--status-ok-bg)] text-[var(--status-ok)]'
+          }`}
         >
           <span className="font-mono break-words">{runFeedback.message}</span>
           <button
             type="button"
             onClick={onDismissRunFeedback}
-            className="shrink-0 rounded px-2 py-1 text-xs underline"
-            style={{ color: 'inherit' }}
+            className="inline-flex min-h-[44px] sm:min-h-[26px] shrink-0 items-center rounded-[3px] px-2 text-xs font-medium underline underline-offset-2 text-current"
           >
             {t.dismiss}
           </button>

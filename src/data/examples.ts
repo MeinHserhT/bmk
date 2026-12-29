@@ -19,11 +19,11 @@ export const EXAMPLES: BookmarkletExample[] = [
     category: 'page',
     title: {
       vi: 'Xin chào (Khởi đầu)',
-      en: 'Hello World (Starter)',
+      en: 'Hello World',
     },
     description: {
-      vi: 'Hiển thị thông tin tiêu đề và URL trang hiện tại để kiểm tra nhanh bookmarklet.',
-      en: 'Display the current page title and URL to verify your bookmarklet workflow.',
+      vi: 'Hiện tiêu đề và URL trang hiện tại.',
+      en: 'Alert the current page title and URL.',
     },
     bookmarkletName: 'Hello Page',
     code: `// Display current page title and URL
@@ -36,12 +36,12 @@ alert(\`Page: \${title}\\nURL: \${url}\`);`,
     id: 'copy-markdown-link',
     category: 'page',
     title: {
-      vi: 'Sao chép liên kết Markdown',
+      vi: 'Chép link Markdown',
       en: 'Copy Markdown Link',
     },
     description: {
-      vi: 'Chép nhanh [Tiêu đề](URL) vào clipboard, tự động dùng prompt nếu trang chặn clipboard API.',
-      en: 'Copy [Title](URL) to the clipboard, falling back to a prompt if clipboard access is blocked.',
+      vi: 'Chép [Tiêu đề](URL) vào clipboard hoặc prompt.',
+      en: 'Copy [Title](URL) to clipboard with prompt fallback.',
     },
     bookmarkletName: 'Copy MD Link',
     code: `// Copy current page as a Markdown link
@@ -60,12 +60,12 @@ if (navigator.clipboard && navigator.clipboard.writeText) {
     id: 'org-mode-link',
     category: 'page',
     title: {
-      vi: 'Tạo liên kết Org-mode',
-      en: 'Generate Org-mode Link',
+      vi: 'Tạo link Org-mode',
+      en: 'Org-mode Link',
     },
     description: {
-      vi: 'Kinh điển từ caiorss: tạo cú pháp [[URL][Title]] cho Emacs Org-mode.',
-      en: 'Classic caiorss recipe: format the current page as an Emacs Org-mode [[URL][Title]] hyperlink.',
+      vi: 'Tạo cú pháp [[URL][Title]] cho Emacs Org-mode.',
+      en: 'Format the page as an Emacs [[URL][Title]] link.',
     },
     bookmarkletName: 'Org-mode Link',
     code: `// Classic caiorss Org-mode hyperlink generator
@@ -77,12 +77,12 @@ prompt("Press Ctrl+C to copy this org-mode hyperlink:", orgLink);`,
     id: 'web-archive',
     category: 'navigation',
     title: {
-      vi: 'Mở trang trong Web Archive',
+      vi: 'Mở trên Web Archive',
       en: 'Open in Web Archive',
     },
     description: {
-      vi: 'Tra cứu bản lưu lịch sử của trang hiện tại trên Wayback Machine trong tab mới.',
-      en: 'Open the current URL on the Internet Archive Wayback Machine in a new tab.',
+      vi: 'Mở bản lưu Wayback Machine của trang ở tab mới.',
+      en: 'Open the current URL on Wayback Machine in a new tab.',
     },
     bookmarkletName: 'Web Archive',
     code: `// Open current URL in Wayback Machine
@@ -94,12 +94,12 @@ window.open(archiveUrl, "_blank", "noopener");`,
     id: 'submit-reddit',
     category: 'navigation',
     title: {
-      vi: 'Đăng trang hiện tại lên Reddit',
-      en: 'Submit Current URL to Reddit',
+      vi: 'Đăng trang lên Reddit',
+      en: 'Submit to Reddit',
     },
     description: {
-      vi: 'Hỏi tên subreddit và mở biểu mẫu đăng bài Reddit với sẵn tiêu đề và đường dẫn.',
-      en: 'Prompt for a subreddit name and open the Reddit submit form prefilled with title and URL.',
+      vi: 'Hỏi subreddit và mở trang đăng bài kèm tiêu đề, URL.',
+      en: 'Prompt for a subreddit and prefill Reddit submit.',
     },
     bookmarkletName: 'Post to Reddit',
     code: `// Prompt for subreddit and open Reddit submit page in a new tab
@@ -120,12 +120,12 @@ if (subreddit) {
     id: 'inject-css',
     category: 'devtools',
     title: {
-      vi: 'Chèn file CSS ngoài vào trang',
-      en: 'Inject External Stylesheet',
+      vi: 'Chèn CSS ngoài',
+      en: 'Inject External CSS',
     },
     description: {
-      vi: 'Nhập URL của tệp CSS bất kỳ để gắn trực tiếp thẻ <link rel="stylesheet"> vào <head>.',
-      en: 'Prompt for a stylesheet URL and append a <link rel="stylesheet"> tag into document.head.',
+      vi: 'Gắn thẻ <link rel="stylesheet"> từ URL vào <head>.',
+      en: 'Append a remote stylesheet <link> into document.head.',
     },
     bookmarkletName: 'Inject CSS',
     code: `// Append an external stylesheet to the active page
@@ -143,12 +143,12 @@ if (cssUrl && cssUrl.trim()) {
     id: 'reading-width',
     category: 'page',
     title: {
-      vi: 'Bật/tắt chế độ đọc 780px',
+      vi: 'Chế độ đọc 780px',
       en: 'Toggle 780px Reading Width',
     },
     description: {
-      vi: 'Thu gọn độ rộng nội dung trang về 780px căn giữa cho dễ đọc bài viết dài, bấm lần 2 để khôi phục.',
-      en: 'Constrain body width to 780px centered for long articles; click again to restore original layout.',
+      vi: 'Thu gọn nội dung về 780px căn giữa, bấm lại để tắt.',
+      en: 'Toggle a centered 780px column on document.body.',
     },
     bookmarkletName: 'Reading Width',
     code: `// Toggle centered 780px reading column on document.body
@@ -169,12 +169,12 @@ if (active) {
     id: 'outline-dom',
     category: 'devtools',
     title: {
-      vi: 'Bật/tắt khung viền Debug DOM',
-      en: 'Toggle DOM Layout Outlines',
+      vi: 'Khung viền Debug DOM',
+      en: 'Toggle DOM Outlines',
     },
     description: {
-      vi: 'Vẽ đường viền mảnh 1px quanh mọi phần tử HTML để kiểm tra lỗi tràn ngang và căn lề.',
-      en: 'Add a 1px outline around every DOM element to spot horizontal overflow and alignment issues.',
+      vi: 'Bật/tắt viền 1px mọi phần tử để soi lỗi bố cục.',
+      en: 'Toggle 1px outlines on every element to debug layout.',
     },
     bookmarkletName: 'Outline DOM',
     code: `// Toggle 1px debug outlines across all elements
@@ -195,11 +195,11 @@ if (existing) {
     category: 'page',
     title: {
       vi: 'Đảo màu đọc ban đêm',
-      en: 'Invert Colors for Night Reading',
+      en: 'Night Color Invert',
     },
     description: {
-      vi: 'Áp dụng filter invert nhẹ lên toàn trang nhưng giữ nguyên màu ảnh và video, bấm lại để tắt.',
-      en: 'Toggle page-wide color inversion while preserving image and video colors.',
+      vi: 'Đảo màu toàn trang nhưng giữ nguyên màu ảnh, video.',
+      en: 'Invert page colors while preserving images and video.',
     },
     bookmarkletName: 'Night Invert',
     code: `// Toggle night inversion filter while preserving media
@@ -220,12 +220,12 @@ if (existing) {
     id: 'async-meta-copy',
     category: 'devtools',
     title: {
-      vi: 'Sao chép Metadata (Async/Await)',
-      en: 'Copy Page Metadata (Async/Await)',
+      vi: 'Chép Metadata (Async)',
+      en: 'Copy Page Metadata (Async)',
     },
     description: {
-      vi: 'Minh họa top-level await: tự động nhận diện và bọc void (async()=>{...})() an toàn.',
-      en: 'Demonstrates top-level await: auto-detected and safely wrapped in void (async()=>{...})().',
+      vi: 'Chép JSON metadata trang bằng top-level await.',
+      en: 'Copy page metadata JSON using top-level await.',
     },
     bookmarkletName: 'Copy Meta JSON',
     code: `// Top-level await is auto-wrapped in void (async () => { ... })()

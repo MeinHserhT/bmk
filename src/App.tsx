@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { BookmarkletCard } from './components/BookmarkletCard'
+import { BookmarkletBar } from './components/BookmarkletBar'
 import { CodeEditor } from './components/CodeEditor'
-import { ExamplesGallery } from './components/ExamplesGallery'
+import { CompressionMeter } from './components/CompressionMeter'
+import { ExamplesDrawer } from './components/ExamplesDrawer'
 import { Header } from './components/Header'
-import { MetricsBar } from './components/MetricsBar'
-import { OptionsPanel } from './components/OptionsPanel'
 import { OutputPanel } from './components/OutputPanel'
 import { buildHtmlSnippet, isBookmarkletUrl } from './core/bookmarklet'
 import { minifierClient } from './core/minifierClient'
@@ -24,7 +23,6 @@ import { TRANSLATIONS } from './i18n/translations'
 
 const STORAGE_THEME_KEY = 'bmk-theme'
 const STORAGE_LANG_KEY = 'bmk-lang'
-const STORAGE_OPTIONS_KEY = 'bmk-options'
 
 function getInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined') {
@@ -53,19 +51,6 @@ function getInitialLanguage(): Language {
   return 'vi'
 }
 
-function getInitialOptions(): MinifyOptions {
-  try {
-    const raw = localStorage.getItem(STORAGE_OPTIONS_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<MinifyOptions>
-      return { ...DEFAULT_MINIFY_OPTIONS, ...parsed }
-    }
-  } catch {
-    // ignore invalid persisted options
-  }
-  return { ...DEFAULT_MINIFY_OPTIONS }
-}
-
 const INITIAL_EXAMPLE = EXAMPLES[0]
 
 const EMPTY_RESULT: CompileResult = {
@@ -91,11 +76,12 @@ export default function App() {
   const [lang, setLang] = useState<Language>(getInitialLanguage)
   const [title, setTitle] = useState<string>(INITIAL_EXAMPLE.bookmarkletName)
   const [code, setCode] = useState<string>(INITIAL_EXAMPLE.code)
-  const [options, setOptions] = useState<MinifyOptions>(getInitialOptions)
+  const [options, setOptions] = useState<MinifyOptions>(DEFAULT_MINIFY_OPTIONS)
   const [activeTab, setActiveTab] = useState<OutputTab>('bookmarklet')
   const [result, setResult] = useState<CompileResult>(EMPTY_RESULT)
   const [isCompiling, setIsCompiling] = useState<boolean>(true)
   const [lastTrigger, setLastTrigger] = useState<CompileTrigger>('initial')
+  const [drawerOpen, setDrawerOpen] = useState<boolean>(false)
 
   const [dismissedReverseFor, setDismissedReverseFor] = useState<string | null>(null)
   const [copiedBookmarklet, setCopiedBookmarklet] = useState<boolean>(false)
@@ -109,6 +95,9 @@ export default function App() {
 
   const compileSeqRef = useRef(0)
   const debounceTimerRef = useRef<number | null>(null)
+  const copyBookmarkletTimerRef = useRef<number | null>(null)
+  const copyTabTimerRef = useRef<number | null>(null)
+  const shareTimerRef = useRef<number | null>(null)
   const titleRef = useRef(title)
 
   const t = TRANSLATIONS[lang]
@@ -136,15 +125,6 @@ export default function App() {
       // ignore
     }
   }, [lang])
-
-  // Persist user minifier options
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_OPTIONS_KEY, JSON.stringify(options))
-    } catch {
-      // ignore
-    }
-  }, [options])
 
   const executeCompile = useCallback(
     (source: string, currentTitle: string, currentOptions: MinifyOptions, trigger: CompileTrigger) => {
@@ -180,8 +160,8 @@ export default function App() {
           setCode(shared.code)
           setOptions(shared.options)
           setLoadedFromShare(true)
-          const seq = ++compileSeqRef.current
           setLastTrigger('share')
+          const seq = ++compileSeqRef.current
           const compiled = await minifierClient.compile(shared.code, shared.title, shared.options)
           if (!active || seq !== compileSeqRef.current) return
           setResult(compiled)
@@ -193,7 +173,7 @@ export default function App() {
       const compiled = await minifierClient.compile(
         INITIAL_EXAMPLE.code,
         INITIAL_EXAMPLE.bookmarkletName,
-        options,
+        DEFAULT_MINIFY_OPTIONS,
       )
       if (!active || seq !== compileSeqRef.current) return
       setResult(compiled)
@@ -203,8 +183,6 @@ export default function App() {
     return () => {
       active = false
     }
-    // Intentionally run once on mount to check URL hash hydration.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Keep HTML snippet title synchronized synchronously without re-running Terser
@@ -232,11 +210,27 @@ export default function App() {
 
   useEffect(() => {
     return () => {
-      if (debounceTimerRef.current !== null) {
-        window.clearTimeout(debounceTimerRef.current)
-      }
+      if (debounceTimerRef.current !== null) window.clearTimeout(debounceTimerRef.current)
+      if (copyBookmarkletTimerRef.current !== null) window.clearTimeout(copyBookmarkletTimerRef.current)
+      if (copyTabTimerRef.current !== null) window.clearTimeout(copyTabTimerRef.current)
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current)
     }
   }, [])
+
+  const handleCloseDrawer = useCallback(() => {
+    setDrawerOpen(false)
+    window.requestAnimationFrame(() => {
+      document.getElementById('btn-examples-drawer')?.focus()
+    })
+  }, [])
+
+  const handleToggleDrawer = useCallback(() => {
+    if (drawerOpen) {
+      handleCloseDrawer()
+    } else {
+      setDrawerOpen(true)
+    }
+  }, [drawerOpen, handleCloseDrawer])
 
   const handleCodeChange = useCallback(
     (nextCode: string, source: 'paste' | 'edit') => {
@@ -250,14 +244,6 @@ export default function App() {
       scheduleCompile(nextCode, options, source, source === 'paste')
     },
     [options, scheduleCompile],
-  )
-
-  const handleOptionsChange = useCallback(
-    (nextOptions: MinifyOptions) => {
-      setOptions(nextOptions)
-      scheduleCompile(code, nextOptions, 'options', true)
-    },
-    [code, scheduleCompile],
   )
 
   const handlePasteButton = async () => {
@@ -308,22 +294,29 @@ export default function App() {
 
   const handleClear = () => {
     setCode('')
+    setOptions(DEFAULT_MINIFY_OPTIONS)
     setRunFeedback(null)
     setPasteFeedback(null)
     setDismissedReverseFor(null)
-    scheduleCompile('', options, 'edit', true)
+    setLoadedFromShare(false)
+    scheduleCompile('', DEFAULT_MINIFY_OPTIONS, 'edit', true)
   }
 
   const handleLoadExample = (example: BookmarkletExample) => {
     setTitle(example.bookmarkletName)
     setCode(example.code)
+    setOptions(DEFAULT_MINIFY_OPTIONS)
     setRunFeedback(null)
     setPasteFeedback(null)
     setDismissedReverseFor(null)
     setLoadedFromShare(false)
     titleRef.current = example.bookmarkletName
-    scheduleCompile(example.code, options, 'example', true)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    scheduleCompile(example.code, DEFAULT_MINIFY_OPTIONS, 'example', true)
+  }
+
+  const handleSelectDrawerExample = (example: BookmarkletExample) => {
+    handleLoadExample(example)
+    handleCloseDrawer()
   }
 
   const copyToClipboard = async (text: string): Promise<boolean> => {
@@ -352,7 +345,10 @@ export default function App() {
     const ok = await copyToClipboard(result.bookmarkletUrl)
     if (ok) {
       setCopiedBookmarklet(true)
-      window.setTimeout(() => setCopiedBookmarklet(false), 1800)
+      if (copyBookmarkletTimerRef.current !== null) {
+        window.clearTimeout(copyBookmarkletTimerRef.current)
+      }
+      copyBookmarkletTimerRef.current = window.setTimeout(() => setCopiedBookmarklet(false), 1800)
     }
   }
 
@@ -361,7 +357,10 @@ export default function App() {
     const ok = await copyToClipboard(value)
     if (ok) {
       setCopiedTab(tab)
-      window.setTimeout(() => setCopiedTab(null), 1800)
+      if (copyTabTimerRef.current !== null) {
+        window.clearTimeout(copyTabTimerRef.current)
+      }
+      copyTabTimerRef.current = window.setTimeout(() => setCopiedTab(null), 1800)
     }
   }
 
@@ -388,14 +387,16 @@ export default function App() {
     const shareUrl = `${window.location.origin}${window.location.pathname}${hash}`
     if (shareUrl.length > 32000) {
       setShareStatus('too-long')
-      window.setTimeout(() => setShareStatus('idle'), 3500)
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current)
+      shareTimerRef.current = window.setTimeout(() => setShareStatus('idle'), 3500)
       return
     }
     window.history.replaceState(null, '', hash)
     const ok = await copyToClipboard(shareUrl)
     if (ok) {
       setShareStatus('copied')
-      window.setTimeout(() => setShareStatus('idle'), 2000)
+      if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current)
+      shareTimerRef.current = window.setTimeout(() => setShareStatus('idle'), 2000)
     }
   }
 
@@ -403,7 +404,7 @@ export default function App() {
   const showReverseBanner = isBookmarkletUrl(code) && dismissedReverseFor !== code
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col bg-[var(--ground)] text-[var(--text)] lg:h-dvh lg:overflow-hidden">
       <a href="#main-content" className="skip-link">
         {t.skipToMain}
       </a>
@@ -412,164 +413,121 @@ export default function App() {
         t={t}
         lang={lang}
         theme={theme}
+        exampleCount={EXAMPLES.length}
+        drawerOpen={drawerOpen}
         shareStatus={shareStatus}
         canShare={!isEmpty}
+        onToggleDrawer={handleToggleDrawer}
         onToggleLang={() => setLang((prev) => (prev === 'vi' ? 'en' : 'vi'))}
         onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
         onShare={handleShare}
       />
 
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-[1360px] flex-1 px-4 pt-5 pb-12 sm:px-6"
-      >
-        {loadedFromShare && (
-          <div
-            id="share-loaded-banner"
-            role="status"
-            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-[8px] border px-4 py-2.5 text-xs font-medium"
-            style={{
-              backgroundColor: 'var(--status-warning-bg)',
-              borderColor: 'var(--status-warning)',
-              color: 'var(--status-warning)',
-            }}
+      {loadedFromShare && (
+        <div
+          id="share-loaded-banner"
+          role="status"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-1.5 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--status-warn-bg)',
+            color: 'var(--status-warn)',
+          }}
+        >
+          <span>{t.shareLoadedBanner}</span>
+          <button
+            type="button"
+            onClick={() => setLoadedFromShare(false)}
+            className="inline-flex min-h-[44px] sm:min-h-[28px] items-center rounded-[3px] px-2 text-xs font-semibold underline"
+            style={{ color: 'inherit' }}
           >
-            <span>{t.shareLoadedBanner}</span>
-            <button
-              type="button"
-              onClick={() => setLoadedFromShare(false)}
-              className="rounded px-2 py-1 text-xs font-semibold underline"
-              style={{ color: 'inherit' }}
-            >
-              {t.dismiss}
-            </button>
-          </div>
-        )}
+            {t.dismiss}
+          </button>
+        </div>
+      )}
 
-        {shareStatus === 'too-long' && (
-          <div
-            role="alert"
-            className="mb-4 rounded-[8px] border px-4 py-2.5 text-xs font-medium"
-            style={{
-              backgroundColor: 'var(--status-warning-bg)',
-              borderColor: 'var(--status-warning)',
-              color: 'var(--status-warning)',
-            }}
-          >
-            {t.shareTooLong}
-          </div>
-        )}
+      {shareStatus === 'too-long' && (
+        <div
+          id="share-too-long-banner"
+          role="alert"
+          className="shrink-0 border-b border-[var(--border)] px-4 py-1.5 text-xs font-medium"
+          style={{
+            backgroundColor: 'var(--status-warn-bg)',
+            color: 'var(--status-warn)',
+          }}
+        >
+          {t.shareTooLong}
+        </div>
+      )}
 
-        {/* Developer Workbench: 1-column mobile/tablet, asymmetric 2-column desktop */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-start">
-          <div className="flex min-w-0 flex-col gap-4">
-            <CodeEditor
-              value={code}
-              theme={theme}
-              t={t}
-              error={result.error}
-              showReverseBanner={showReverseBanner}
-              runFeedback={runFeedback}
-              pasteFeedback={pasteFeedback}
-              canRun={!isEmpty && !result.error}
-              canFormat={!isEmpty}
-              onChange={handleCodeChange}
-              onPasteButton={handlePasteButton}
-              onFormat={handleFormat}
-              onRunCode={handleRunCode}
-              onClear={handleClear}
-              onReverseDecode={handleReverseDecode}
-              onDismissReverse={() => setDismissedReverseFor(code)}
-              onDismissRunFeedback={() => setRunFeedback(null)}
-            />
-
-            <OptionsPanel options={options} t={t} onChange={handleOptionsChange} />
-          </div>
-
-          <div className="flex min-w-0 flex-col gap-4">
-            <BookmarkletCard
-              title={title}
-              bookmarkletUrl={result.bookmarkletUrl}
-              isEmpty={isEmpty}
-              hasError={Boolean(result.error)}
-              copied={copiedBookmarklet}
-              t={t}
-              onTitleChange={setTitle}
-              onCopyUrl={handleCopyBookmarklet}
-            />
-
-            <MetricsBar
-              metrics={result.metrics}
-              isCompiling={isCompiling}
-              hasError={Boolean(result.error)}
-              isEmpty={isEmpty}
-              lastTrigger={lastTrigger}
-              t={t}
-            />
-
-            <OutputPanel
-              activeTab={activeTab}
-              bookmarkletUrl={result.bookmarkletUrl}
-              minifiedJs={result.minifiedJs}
-              htmlSnippet={htmlSnippet}
-              isEmpty={isEmpty}
-              isCompiling={isCompiling}
-              error={result.error}
-              copiedTab={copiedTab}
-              t={t}
-              onTabChange={setActiveTab}
-              onCopy={handleCopyOutput}
-              onDownloadMinJs={handleDownloadMinJs}
-              onLoadStarter={() => handleLoadExample(EXAMPLES[0])}
-            />
-          </div>
+      <main id="main-content" tabIndex={-1} className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-2">
+        <div className="flex min-h-0 min-w-0 flex-col border-b border-[var(--border)] lg:border-r lg:border-b-0">
+          <CodeEditor
+            value={code}
+            theme={theme}
+            t={t}
+            error={result.error}
+            showReverseBanner={showReverseBanner}
+            runFeedback={runFeedback}
+            pasteFeedback={pasteFeedback}
+            canRun={!isEmpty && !result.error}
+            canFormat={!isEmpty}
+            onChange={handleCodeChange}
+            onPasteButton={handlePasteButton}
+            onFormat={handleFormat}
+            onRunCode={handleRunCode}
+            onClear={handleClear}
+            onReverseDecode={handleReverseDecode}
+            onDismissReverse={() => setDismissedReverseFor(code)}
+            onDismissRunFeedback={() => setRunFeedback(null)}
+          />
         </div>
 
-        <ExamplesGallery lang={lang} t={t} onLoadExample={handleLoadExample} />
+        <div className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+          <BookmarkletBar
+            title={title}
+            bookmarkletUrl={result.bookmarkletUrl}
+            isEmpty={isEmpty}
+            hasError={Boolean(result.error)}
+            copied={copiedBookmarklet}
+            t={t}
+            onTitleChange={setTitle}
+            onCopyUrl={handleCopyBookmarklet}
+          />
+
+          <CompressionMeter
+            metrics={result.metrics}
+            isCompiling={isCompiling}
+            hasError={Boolean(result.error)}
+            isEmpty={isEmpty}
+            lastTrigger={lastTrigger}
+            t={t}
+          />
+
+          <OutputPanel
+            activeTab={activeTab}
+            bookmarkletUrl={result.bookmarkletUrl}
+            minifiedJs={result.minifiedJs}
+            htmlSnippet={htmlSnippet}
+            isEmpty={isEmpty}
+            isCompiling={isCompiling}
+            error={result.error}
+            copiedTab={copiedTab}
+            t={t}
+            onTabChange={setActiveTab}
+            onCopy={handleCopyOutput}
+            onDownloadMinJs={handleDownloadMinJs}
+            onLoadStarter={() => handleLoadExample(EXAMPLES[0])}
+          />
+        </div>
       </main>
 
-      <footer
-        className="border-t py-6 text-xs"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-default)',
-          color: 'var(--text-secondary)',
-        }}
-      >
-        <div className="mx-auto flex max-w-[1360px] flex-col gap-2 px-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p className="m-0">{t.footerNote}</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <a
-              href="https://github.com/MeinHserhT/bmk"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              MeinHserhT/bmk
-            </a>
-            <a
-              href="https://caiorss.github.io/bookmarklet-maker/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {t.footerInspiredBy}
-            </a>
-            <a
-              href="https://terser.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              {t.footerPoweredBy}
-            </a>
-          </div>
-        </div>
-      </footer>
+      <ExamplesDrawer
+        open={drawerOpen}
+        lang={lang}
+        t={t}
+        onClose={handleCloseDrawer}
+        onLoadExample={handleSelectDrawerExample}
+      />
     </div>
   )
 }

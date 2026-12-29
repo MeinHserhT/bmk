@@ -1,5 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="12" fill="#181715"/>
-  <rect x="3" y="3" width="58" height="58" rx="9" fill="none" stroke="#E8683A" stroke-width="2.5"/>
-  <text x="32" y="40" text-anchor="middle" font-family="monospace" font-weight="700" font-size="22" fill="#F3F0EA">bmk</text>
+  <defs>
+    <clipPath id="badge-clip">
+      <rect width="64" height="64" rx="8"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#badge-clip)">
+    <rect width="64" height="64" fill="#0C2340"/>
+    <rect x="0" y="54" width="64" height="10" fill="#C41E2B"/>
+  </g>
+  <text x="32" y="36" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-weight="700" font-size="22" letter-spacing="-0.5" fill="#FFFFFF">bmk</text>
 </svg>

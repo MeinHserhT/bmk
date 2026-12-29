@@ -1,0 +1,783 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-29T08:40:00Z",
+  "title": "Design System: bmk",
+  "extensions": {
+    "colorMeta": {
+      "carrier-navy": {
+        "role": "primary",
+        "displayName": "Carrier Navy",
+        "canonical": "#0C2340",
+        "tonalRamp": [
+          "#061120",
+          "#09172B",
+          "#0C2340",
+          "#173459",
+          "#284E7D",
+          "#4D78AD",
+          "#8FB3DE",
+          "#E6EEF8"
+        ]
+      },
+      "carrier-navy-dark": {
+        "role": "primary",
+        "displayName": "Carrier Navy Dark",
+        "canonical": "#09172B",
+        "tonalRamp": [
+          "#040B16",
+          "#09172B",
+          "#102440",
+          "#1C314F",
+          "#2D4C75",
+          "#5178A8",
+          "#9CB4D0",
+          "#DCE7F5"
+        ]
+      },
+      "shell-text": {
+        "role": "neutral",
+        "displayName": "Shell Text",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1C2430",
+          "#384659",
+          "#5B6D85",
+          "#8396B0",
+          "#B0C0D6",
+          "#D6E0ED",
+          "#F1F5FA",
+          "#FFFFFF"
+        ]
+      },
+      "shell-muted": {
+        "role": "neutral",
+        "displayName": "Shell Muted",
+        "canonical": "#B6CCE4",
+        "tonalRamp": [
+          "#132236",
+          "#233B59",
+          "#375880",
+          "#5379A6",
+          "#789CC4",
+          "#9CB4D0",
+          "#B6CCE4",
+          "#E6F0FA"
+        ]
+      },
+      "shell-border": {
+        "role": "neutral",
+        "displayName": "Shell Border",
+        "canonical": "#1F3B5C",
+        "tonalRamp": [
+          "#081321",
+          "#112338",
+          "#1F3B5C",
+          "#2F537D",
+          "#48709E",
+          "#7397BF",
+          "#A8C2DE",
+          "#E4EDF7"
+        ]
+      },
+      "shell-hover": {
+        "role": "neutral",
+        "displayName": "Shell Hover",
+        "canonical": "#173459",
+        "tonalRamp": [
+          "#071221",
+          "#0F233D",
+          "#173459",
+          "#274B78",
+          "#416A9C",
+          "#6D93BF",
+          "#A6C0DE",
+          "#E3ECF7"
+        ]
+      },
+      "signal-red": {
+        "role": "primary",
+        "displayName": "Signal Red",
+        "canonical": "#C41E2B",
+        "tonalRamp": [
+          "#4A0A10",
+          "#7A111A",
+          "#A51722",
+          "#C41E2B",
+          "#DE3E4A",
+          "#F25762",
+          "#F99DA4",
+          "#FDECEC"
+        ]
+      },
+      "signal-red-hover": {
+        "role": "primary",
+        "displayName": "Signal Red Hover",
+        "canonical": "#A51722",
+        "tonalRamp": [
+          "#3D080D",
+          "#690E16",
+          "#8A131C",
+          "#A51722",
+          "#C41E2B",
+          "#E04A55",
+          "#F598A0",
+          "#FDECEC"
+        ]
+      },
+      "signal-red-text": {
+        "role": "primary",
+        "displayName": "Signal Red Text",
+        "canonical": "#B91C28",
+        "tonalRamp": [
+          "#45090F",
+          "#731018",
+          "#961620",
+          "#B91C28",
+          "#D63B47",
+          "#F06772",
+          "#F8A5AC",
+          "#FDECEC"
+        ]
+      },
+      "signal-red-dark": {
+        "role": "primary",
+        "displayName": "Signal Red Dark",
+        "canonical": "#F25762",
+        "tonalRamp": [
+          "#4C1016",
+          "#7A1C24",
+          "#A82833",
+          "#D13D49",
+          "#F25762",
+          "#FF6E78",
+          "#FFA6AC",
+          "#FFE6E8"
+        ]
+      },
+      "signal-red-dark-hover": {
+        "role": "primary",
+        "displayName": "Signal Red Dark Hover",
+        "canonical": "#FF6E78",
+        "tonalRamp": [
+          "#521419",
+          "#82232B",
+          "#B0323C",
+          "#DB4854",
+          "#F55E69",
+          "#FF6E78",
+          "#FFAAB0",
+          "#FFE8EA"
+        ]
+      },
+      "signal-red-dark-ink": {
+        "role": "neutral",
+        "displayName": "Signal Red Dark Ink",
+        "canonical": "#0B0F17",
+        "tonalRamp": [
+          "#06090E",
+          "#0B0F17",
+          "#151D2B",
+          "#263347",
+          "#42536E",
+          "#6C7F9C",
+          "#A8B8CF",
+          "#E9EEF5"
+        ]
+      },
+      "paper-ground": {
+        "role": "neutral",
+        "displayName": "Paper Ground",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#1C2430",
+          "#394659",
+          "#5C6D85",
+          "#8596AE",
+          "#B0BFCF",
+          "#D5E0EC",
+          "#F6F8FB",
+          "#FFFFFF"
+        ]
+      },
+      "pane-alt": {
+        "role": "neutral",
+        "displayName": "Pane Alt",
+        "canonical": "#F6F8FB",
+        "tonalRamp": [
+          "#161F2B",
+          "#2C3A4D",
+          "#485A73",
+          "#6D809B",
+          "#98A9C2",
+          "#C5D2E3",
+          "#E6ECF5",
+          "#F6F8FB"
+        ]
+      },
+      "subbar-surface": {
+        "role": "neutral",
+        "displayName": "Subbar Surface",
+        "canonical": "#EDF1F6",
+        "tonalRamp": [
+          "#141D29",
+          "#28364A",
+          "#43556E",
+          "#657996",
+          "#8FA3BF",
+          "#BDC9DB",
+          "#DCE4F0",
+          "#EDF1F6"
+        ]
+      },
+      "rule-border": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#D2DCE8",
+        "tonalRamp": [
+          "#121B26",
+          "#253447",
+          "#3D516B",
+          "#5B728F",
+          "#8197B3",
+          "#A9BCD4",
+          "#D2DCE8",
+          "#EFF4FA"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#647994",
+        "tonalRamp": [
+          "#131C26",
+          "#243245",
+          "#384B63",
+          "#4E637D",
+          "#647994",
+          "#899DB5",
+          "#B7C6D9",
+          "#E9EFF6"
+        ]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Primary Ink",
+        "canonical": "#0F1E33",
+        "tonalRamp": [
+          "#08111E",
+          "#0F1E33",
+          "#1B3252",
+          "#2D4B73",
+          "#4B6A94",
+          "#7793B8",
+          "#B0C3DB",
+          "#E8EFF7"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#475A73",
+        "tonalRamp": [
+          "#121A24",
+          "#212D3D",
+          "#334357",
+          "#475A73",
+          "#647994",
+          "#8C9FB8",
+          "#BCC9DB",
+          "#ECEFF5"
+        ]
+      },
+      "obsidian-ground": {
+        "role": "neutral",
+        "displayName": "Obsidian Ground",
+        "canonical": "#0E141D",
+        "tonalRamp": [
+          "#070A0F",
+          "#0E141D",
+          "#172130",
+          "#253447",
+          "#3F536E",
+          "#667C99",
+          "#A2B4CC",
+          "#E6ECF5"
+        ]
+      },
+      "obsidian-pane-alt": {
+        "role": "neutral",
+        "displayName": "Obsidian Pane Alt",
+        "canonical": "#121A26",
+        "tonalRamp": [
+          "#080C12",
+          "#121A26",
+          "#1C293B",
+          "#2C3E57",
+          "#475E7D",
+          "#6F86A6",
+          "#A7B9D1",
+          "#E7EEF7"
+        ]
+      },
+      "obsidian-subbar": {
+        "role": "neutral",
+        "displayName": "Obsidian Subbar",
+        "canonical": "#172130",
+        "tonalRamp": [
+          "#0A0F17",
+          "#172130",
+          "#23334A",
+          "#354B6B",
+          "#516B8F",
+          "#7991B3",
+          "#B0C1D9",
+          "#EAEFF7"
+        ]
+      },
+      "obsidian-border": {
+        "role": "neutral",
+        "displayName": "Obsidian Border",
+        "canonical": "#253447",
+        "tonalRamp": [
+          "#0D141C",
+          "#182330",
+          "#253447",
+          "#394E69",
+          "#546D8C",
+          "#7C93B0",
+          "#B0C0D6",
+          "#EBF0F7"
+        ]
+      },
+      "obsidian-text": {
+        "role": "neutral",
+        "displayName": "Obsidian Ink",
+        "canonical": "#EDF2F8",
+        "tonalRamp": [
+          "#171F29",
+          "#2E3C4F",
+          "#4B5D75",
+          "#71849E",
+          "#99ABC4",
+          "#C2CFE0",
+          "#EDF2F8",
+          "#F8FAFD"
+        ]
+      },
+      "obsidian-muted": {
+        "role": "neutral",
+        "displayName": "Obsidian Muted",
+        "canonical": "#95A8C0",
+        "tonalRamp": [
+          "#161F2B",
+          "#29374A",
+          "#41546E",
+          "#5F748F",
+          "#7A90AB",
+          "#95A8C0",
+          "#C0CEE0",
+          "#EDF2F8"
+        ]
+      },
+      "navy-tint": {
+        "role": "secondary",
+        "displayName": "Navy Tint",
+        "canonical": "#E6EEF8",
+        "tonalRamp": [
+          "#0C2340",
+          "#183B66",
+          "#2B568C",
+          "#4976AD",
+          "#7299C9",
+          "#A3BFE0",
+          "#CFE0F5",
+          "#E6EEF8"
+        ]
+      },
+      "navy-tint-dark": {
+        "role": "secondary",
+        "displayName": "Navy Tint Dark",
+        "canonical": "#162842",
+        "tonalRamp": [
+          "#091321",
+          "#162842",
+          "#244066",
+          "#375D8F",
+          "#547FB5",
+          "#7DA4D4",
+          "#B0CBEB",
+          "#E6F0FA"
+        ]
+      },
+      "navy-tint-dark-text": {
+        "role": "secondary",
+        "displayName": "Navy Tint Dark Ink",
+        "canonical": "#9BC4F5",
+        "tonalRamp": [
+          "#10243D",
+          "#1E3F69",
+          "#315E96",
+          "#4B7FC0",
+          "#71A1DE",
+          "#9BC4F5",
+          "#C7DFFA",
+          "#ECF4FD"
+        ]
+      },
+      "status-ok": {
+        "role": "semantic",
+        "displayName": "Status OK",
+        "canonical": "#13653E",
+        "tonalRamp": [
+          "#072919",
+          "#0D472B",
+          "#13653E",
+          "#1F8755",
+          "#3BAE74",
+          "#6EE7B7",
+          "#B5F5DA",
+          "#EBF7F0"
+        ]
+      },
+      "status-ok-bg": {
+        "role": "semantic",
+        "displayName": "Status OK Surface",
+        "canonical": "#EBF7F0",
+        "tonalRamp": [
+          "#0C291D",
+          "#154732",
+          "#21694B",
+          "#378F6A",
+          "#63B894",
+          "#9ADBBF",
+          "#CBEEDB",
+          "#EBF7F0"
+        ]
+      },
+      "status-ok-dark": {
+        "role": "semantic",
+        "displayName": "Status OK Dark",
+        "canonical": "#6EE7B7",
+        "tonalRamp": [
+          "#0C291D",
+          "#144732",
+          "#1F6E4E",
+          "#31996F",
+          "#4DC494",
+          "#6EE7B7",
+          "#A9F2D4",
+          "#E5FCF2"
+        ]
+      },
+      "status-warn": {
+        "role": "semantic",
+        "displayName": "Status Warn",
+        "canonical": "#92400E",
+        "tonalRamp": [
+          "#2B200D",
+          "#542709",
+          "#78350C",
+          "#92400E",
+          "#B85C1C",
+          "#DC8A2E",
+          "#FCD34D",
+          "#FEF3C7"
+        ]
+      },
+      "status-warn-bg": {
+        "role": "semantic",
+        "displayName": "Status Warn Surface",
+        "canonical": "#FEF3C7",
+        "tonalRamp": [
+          "#2B200D",
+          "#4D3714",
+          "#75541F",
+          "#9E752E",
+          "#C99B49",
+          "#E8BF72",
+          "#F7DC9C",
+          "#FEF3C7"
+        ]
+      },
+      "status-warn-dark": {
+        "role": "semantic",
+        "displayName": "Status Warn Dark",
+        "canonical": "#FCD34D",
+        "tonalRamp": [
+          "#2B200D",
+          "#523B13",
+          "#7D591B",
+          "#AA7A24",
+          "#D49E31",
+          "#FCD34D",
+          "#FDE58E",
+          "#FEF7D6"
+        ]
+      },
+      "status-err": {
+        "role": "semantic",
+        "displayName": "Status Error",
+        "canonical": "#B41925",
+        "tonalRamp": [
+          "#321519",
+          "#691018",
+          "#8F141E",
+          "#B41925",
+          "#D43B47",
+          "#F0717B",
+          "#FCA5A5",
+          "#FDECEC"
+        ]
+      },
+      "status-err-bg": {
+        "role": "semantic",
+        "displayName": "Status Error Surface",
+        "canonical": "#FDECEC",
+        "tonalRamp": [
+          "#321519",
+          "#572229",
+          "#7D333C",
+          "#A84E59",
+          "#CE7A84",
+          "#E8ABB3",
+          "#F7CFD4",
+          "#FDECEC"
+        ]
+      },
+      "status-err-dark": {
+        "role": "semantic",
+        "displayName": "Status Error Dark",
+        "canonical": "#FCA5A5",
+        "tonalRamp": [
+          "#321519",
+          "#592228",
+          "#82333B",
+          "#AD4B54",
+          "#D46E77",
+          "#FCA5A5",
+          "#FDC8C8",
+          "#FEEAEA"
+        ]
+      },
+      "meter-minified-dark": {
+        "role": "primary",
+        "displayName": "Meter Minified Dark",
+        "canonical": "#7CB2F5",
+        "tonalRamp": [
+          "#0D1F38",
+          "#183966",
+          "#275899",
+          "#3E7ACC",
+          "#5E98E6",
+          "#7CB2F5",
+          "#B3D4FA",
+          "#E8F2FE"
+        ]
+      },
+      "syntax-fn-light": {
+        "role": "secondary",
+        "displayName": "Syntax Function Blue",
+        "canonical": "#1D4ED8",
+        "tonalRamp": [
+          "#0B1D52",
+          "#122E82",
+          "#183EB0",
+          "#1D4ED8",
+          "#3B6FF0",
+          "#6B96F7",
+          "#A8C4FB",
+          "#E8F0FE"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "brand-mark": {
+        "displayName": "Brand Mark",
+        "purpose": "Monospace framed bmk wordmark inside the top shell header."
+      },
+      "pane-heading": {
+        "displayName": "Pane Heading",
+        "purpose": "Compact section titles for the JS Source toolbar and Examples drawer."
+      },
+      "drawer-row-title": {
+        "displayName": "Drawer Row Title",
+        "purpose": "Dense scannable example recipe headings inside the ruled Examples drawer."
+      },
+      "ui-control": {
+        "displayName": "UI Control",
+        "purpose": "Action buttons, title input, draggable tag, and filter controls."
+      },
+      "code-editor": {
+        "displayName": "Code Editor",
+        "purpose": "CodeMirror 6 JavaScript editing surface and compiled output buffer."
+      },
+      "data-metric": {
+        "displayName": "Data Metric",
+        "purpose": "Tabular-numeral byte counts, savings percentage, and millisecond timing."
+      },
+      "status-stamp": {
+        "displayName": "Status Stamp",
+        "purpose": "Uppercase bordered manifest stamps for compile, async, and URL length states."
+      }
+    },
+    "shadows": [
+      {
+        "name": "drawer-light",
+        "value": "-8px 0 24px rgba(12, 35, 64, 0.16)",
+        "purpose": "Directional elevation shadow on the right-edge Examples slide-over drawer in Light mode."
+      },
+      {
+        "name": "drawer-dark",
+        "value": "-8px 0 28px rgba(0, 0, 0, 0.5)",
+        "purpose": "Directional elevation shadow on the right-edge Examples slide-over drawer in Dark mode."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Crisp deceleration curve shared across drag tag press, meter scaling, and drawer entry."
+      },
+      {
+        "name": "duration-tag",
+        "value": "140ms",
+        "purpose": "Hover color and active press feedback on the focal Signal Red bookmarklet tag."
+      },
+      {
+        "name": "duration-drawer",
+        "value": "220ms",
+        "purpose": "Compositor-only translateX + opacity slide-in for the Examples drawer."
+      },
+      {
+        "name": "duration-meter",
+        "value": "240ms",
+        "purpose": "Compositor-only scaleX transition on the Compression Proportion Meter layers."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0.01ms",
+        "purpose": "Global prefers-reduced-motion override collapsing all animations and transitions."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Top Shell Header",
+      "kind": "nav",
+      "refersTo": "header-shell",
+      "description": "Full-width Deep Carrier Navy header bar anchoring brand mark, examples drawer toggle, share action, and locale/theme switches.",
+      "html": "<header class=\"ds-shell\"><div class=\"ds-shell-brand\"><span class=\"ds-brand-badge\">bmk</span><span class=\"ds-brand-tag\">Bookmarklet &amp; JS Minifier</span></div><nav class=\"ds-shell-nav\" aria-label=\"Primary\"><button type=\"button\" class=\"ds-shell-btn\">Examples <span class=\"ds-shell-count\">(10)</span></button><button type=\"button\" class=\"ds-shell-btn\">Share</button><button type=\"button\" class=\"ds-shell-btn ds-shell-mono\">VI</button></nav></header>",
+      "css": ".ds-shell { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 16px; background: var(--shell-bg, #0C2340); color: var(--shell-text, #FFFFFF); border-bottom: 1px solid var(--shell-border, #1F3B5C); font-family: 'Hanken Grotesk', system-ui, sans-serif; } .ds-shell-brand { display: flex; align-items: center; gap: 10px; } .ds-brand-badge { display: inline-flex; padding: 2px 8px; border: 1px solid var(--shell-border, #1F3B5C); border-radius: 3px; background: var(--shell-hover, #173459); font-family: 'Roboto Mono', monospace; font-size: 14px; font-weight: 600; letter-spacing: -0.02em; } .ds-brand-tag { font-size: 12px; color: var(--shell-muted, #B6CCE4); } .ds-shell-nav { display: flex; align-items: center; gap: 6px; } .ds-shell-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border: 1px solid var(--shell-border, #1F3B5C); border-radius: 3px; background: transparent; color: var(--shell-text, #FFFFFF); font-size: 12px; font-weight: 500; cursor: pointer; } .ds-shell-btn:hover { background: var(--shell-hover, #173459); } .ds-shell-btn:focus-visible { outline: 2px solid var(--shell-text, #FFFFFF); outline-offset: 2px; } .ds-shell-count { font-family: 'Roboto Mono', monospace; font-size: 11px; color: var(--shell-muted, #B6CCE4); font-variant-numeric: tabular-nums; } .ds-shell-mono { font-family: 'Roboto Mono', monospace; font-weight: 600; min-width: 36px; justify-content: center; }"
+    },
+    {
+      "name": "Draggable Bookmarklet Tag",
+      "kind": "button",
+      "refersTo": "drag-tag",
+      "description": "Single Signal Red focal payload link dragged directly onto the bookmarks bar or clicked to test.",
+      "html": "<a href=\"javascript:void(0)\" class=\"ds-drag-tag\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"currentColor\" aria-hidden=\"true\"><rect x=\"4\" y=\"2.5\" width=\"2.5\" height=\"2.5\"/><rect x=\"9.5\" y=\"2.5\" width=\"2.5\" height=\"2.5\"/><rect x=\"4\" y=\"6.75\" width=\"2.5\" height=\"2.5\"/><rect x=\"9.5\" y=\"6.75\" width=\"2.5\" height=\"2.5\"/><rect x=\"4\" y=\"11\" width=\"2.5\" height=\"2.5\"/><rect x=\"9.5\" y=\"11\" width=\"2.5\" height=\"2.5\"/></svg><span>Hello Page</span></a>",
+      "css": ".ds-drag-tag { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 4px; background: var(--accent, #C41E2B); color: var(--accent-ink, #FFFFFF); font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 12px; font-weight: 600; text-decoration: none; cursor: grab; transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), transform 140ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-drag-tag:hover { background: var(--accent-hover, #A51722); } .ds-drag-tag:active { cursor: grabbing; transform: translateY(1px); } .ds-drag-tag:focus-visible { outline: 2px solid var(--accent, #C41E2B); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Action Button",
+      "kind": "button",
+      "refersTo": "button-control",
+      "description": "Crisp 3px-radius utility button for Copy URL, Format, Paste, Download .min.js, and Clear actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-control\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"square\" aria-hidden=\"true\"><rect x=\"5.5\" y=\"5.5\" width=\"8\" height=\"8\"/><path d=\"M10.5 5.5V2.5h-8v8h3\"/></svg><span>Copy URL</span></button>",
+      "css": ".ds-btn-control { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; border: 1px solid var(--border-strong, #647994); border-radius: 3px; background: var(--ground, #FFFFFF); color: var(--text, #0F1E33); font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 12px; font-weight: 600; cursor: pointer; } .ds-btn-control:hover { background: var(--subbar, #EDF1F6); } .ds-btn-control:focus-visible { outline: 2px solid var(--accent, #C41E2B); outline-offset: 2px; } .ds-btn-control:disabled { opacity: 0.45; cursor: not-allowed; }"
+    },
+    {
+      "name": "Bookmarklet Title Input",
+      "kind": "input",
+      "refersTo": "input-title",
+      "description": "Compact inline text field syncing the bookmarklet label across the drag tag and HTML output tab.",
+      "html": "<input type=\"text\" class=\"ds-title-input\" value=\"Hello Page\" placeholder=\"Bookmarklet title\" aria-label=\"Bookmarklet title\" />",
+      "css": ".ds-title-input { min-height: 36px; width: 200px; padding: 0 10px; border: 1px solid var(--border-strong, #647994); border-radius: 3px; background: var(--pane-alt, #F6F8FB); color: var(--text, #0F1E33); font-family: 'Hanken Grotesk', system-ui, sans-serif; font-size: 12px; font-weight: 500; caret-color: var(--accent, #C41E2B); } .ds-title-input::placeholder { color: var(--muted, #475A73); } .ds-title-input:focus-visible { outline: 2px solid var(--accent, #C41E2B); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stamped Status Badges",
+      "kind": "chip",
+      "refersTo": "status-stamp",
+      "description": "Monospace uppercase 1.5px bordered manifest stamps communicating Ready, Async, Safe, Caution, and Invalid states.",
+      "html": "<div class=\"ds-stamp-row\"><span class=\"ds-stamp ds-stamp-ok\">READY</span><span class=\"ds-stamp ds-stamp-navy\">ASYNC</span><span class=\"ds-stamp ds-stamp-warn\">&gt; 2 KB</span><span class=\"ds-stamp ds-stamp-err\">INVALID</span></div>",
+      "css": ".ds-stamp-row { display: inline-flex; flex-wrap: wrap; gap: 6px; } .ds-stamp { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border: 1.5px solid currentColor; border-radius: 3px; font-family: 'Roboto Mono', monospace; font-size: 11px; font-weight: 700; line-height: 1.25; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; } .ds-stamp-ok { color: var(--status-ok, #13653E); background: var(--status-ok-bg, #EBF7F0); } .ds-stamp-navy { color: var(--navy-tint-text, #0C2340); background: var(--navy-tint, #E6EEF8); } .ds-stamp-warn { color: var(--status-warn, #92400E); background: var(--status-warn-bg, #FEF3C7); } .ds-stamp-err { color: var(--status-err, #B41925); background: var(--status-err-bg, #FDECEC); }"
+    },
+    {
+      "name": "Compression Proportion Meter",
+      "kind": "custom",
+      "refersTo": "status-stamp",
+      "description": "Signature inline instrument strip pairing tabular byte deltas, manifest stamps, and a layered scaleX compression bar.",
+      "html": "<section class=\"ds-meter\"><div class=\"ds-meter-row\"><div class=\"ds-meter-nums\"><span class=\"ds-meter-delta\">-36.0%</span><span>139 B &rarr; 89 B</span><span class=\"ds-meter-muted\">URL <strong>127 B</strong></span></div><div class=\"ds-meter-stamps\"><span class=\"ds-meter-badge\">READY</span><span class=\"ds-meter-time\">12.4 ms</span></div></div><div class=\"ds-meter-track\"><div class=\"ds-meter-url\"></div><div class=\"ds-meter-min\"></div></div></section>",
+      "css": ".ds-meter { padding: 10px 16px; background: var(--subbar, #EDF1F6); border-bottom: 1px solid var(--border, #D2DCE8); font-family: 'Roboto Mono', monospace; font-size: 12px; color: var(--text, #0F1E33); font-variant-numeric: tabular-nums; } .ds-meter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; } .ds-meter-nums { display: flex; align-items: center; gap: 10px; } .ds-meter-delta { color: var(--status-ok, #13653E); font-weight: 600; } .ds-meter-muted { color: var(--muted, #475A73); } .ds-meter-muted strong { color: var(--text, #0F1E33); font-weight: 500; } .ds-meter-stamps { display: flex; align-items: center; gap: 6px; } .ds-meter-badge { padding: 2px 7px; border: 1.5px solid var(--status-ok, #13653E); border-radius: 3px; background: var(--status-ok-bg, #EBF7F0); color: var(--status-ok, #13653E); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; } .ds-meter-time { font-size: 11px; color: var(--muted, #475A73); } .ds-meter-track { position: relative; margin-top: 8px; height: 6px; width: 100%; border-radius: 2px; overflow: hidden; background: var(--meter-track, #D2DCE8); } .ds-meter-url { position: absolute; inset: 0; background: var(--meter-url, #C41E2B); transform-origin: left center; transform: scaleX(0.91); } .ds-meter-min { position: absolute; inset: 0; background: var(--meter-minified, #0C2340); transform-origin: left center; transform: scaleX(0.64); }"
+    },
+    {
+      "name": "Output Format Tabs",
+      "kind": "nav",
+      "refersTo": "output-tab-active",
+      "description": "Keyboard-accessible ARIA tablist switching between javascript: URL, Minified JS, and HTML anchor outputs.",
+      "html": "<div role=\"tablist\" class=\"ds-tablist\"><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-tab ds-tab-active\">javascript: URL</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">Minified JS</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-tab\">HTML &lt;a&gt;</button></div>",
+      "css": ".ds-tablist { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; background: var(--ground, #FFFFFF); border-bottom: 1px solid var(--border, #D2DCE8); } .ds-tab { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border: none; border-bottom: 2px solid transparent; background: transparent; color: var(--muted, #475A73); font-family: 'Roboto Mono', monospace; font-size: 12px; font-weight: 600; cursor: pointer; } .ds-tab:hover { color: var(--text, #0F1E33); } .ds-tab-active { background: var(--navy-tint, #E6EEF8); color: var(--navy-tint-text, #0C2340); border-bottom-color: var(--accent, #C41E2B); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #C41E2B); outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Carrier Manifest",
+    "overview": "`bmk` is designed like a precision air-freight manifest and dispatch console: crisp hairline rules, deep navy structural framing, stark paper-white working panes, and a single unmistakable Signal Red tag reserved for the draggable bookmarklet payload. Every surface is flush and edge-to-edge so developers drop in JavaScript, verify exact UTF-8 compression ratios in milliseconds, and drag or copy the result without visual ceremony.\n\nThe system deliberately rejects rounded SaaS cards, 4-tile metric dashboards, warm beige grounds, explanatory marketing prose, and configuration clutter. Complexity lives inside the Terser Web Worker rather than on the page, leaving two calm full-viewport panes separated by a single structural rule.",
+    "keyCharacteristics": [
+      "Edge-to-edge full-viewport desktop workbench (`100dvh`, zero outer gutters, zero footer chrome) with a flush 50/50 split between source editing and compiled output.",
+      "High-contrast Deep Carrier Navy top shell paired with flat paper-white Light panes and calibrated obsidian Dark panes, both verified to WCAG 2.2 AA contrast.",
+      "Single focal Signal Red draggable bookmarklet tag backed by a single-click Copy URL control for keyboard and touch parity.",
+      "Inline Compression Proportion Meter combining tabular byte deltas, stamped monospace status badges, and a compositor-only `scaleX` bar in one 56px instrument strip.",
+      "On-demand slide-over Examples drawer displaying concise one-line recipes without interrupting the main editing canvas."
+    ],
+    "rules": [
+      {
+        "name": "The Single Signal Rule",
+        "body": "Reserve Signal Red (`--accent`) strictly for the draggable bookmarklet tag, focus rings, carets, active tab indicator, and URL-overhead meter segment so the eye always finds the drag payload first.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Ink Rule",
+        "body": "Never pair raw gray text over navy or tinted surfaces: use `--shell-muted` (`#B6CCE4` / `#9CB4D0`) on the navy shell and `--navy-tint-text` on `--navy-tint` to preserve hue coherence and WCAG AA contrast.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned Monospace Rule",
+        "body": "Use `Roboto Mono` only for code, URLs, byte measurements, compile timing, and technical status stamps; keep prose labels, buttons, and descriptions in `Hanken Grotesk`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero-Card Rule",
+        "body": "Never wrap panes, editors, or metric strips in rounded cards or ambient box shadows; divide workbench regions with full-bleed `1px` `--border` rules and surface tone steps.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use semantic CSS custom properties (`--ground`, `--pane-alt`, `--subbar`, `--border`, `--text`, `--accent`) and `@theme` font variables (`var(--font-sans)`, `var(--font-mono)`) so Light and Dark modes stay synchronized without duplicated font stacks.",
+      "Do align desktop split-pane top toolbars at `lg:min-h-[53px]` so horizontal rules run continuously across the `1px` center divider.",
+      "Do enforce `min-h-[44px]` on all interactive controls below `640px` and compact `34px`-`36px` heights from `sm:` upward.",
+      "Do animate meter bars and drawer entrances strictly with GPU-composited `transform` and `opacity` using `cubic-bezier(0.16, 1, 0.3, 1)`, honoring `prefers-reduced-motion: reduce`.",
+      "Do pair every draggable bookmarklet link with a keyboard- and touch-accessible Copy URL button and crisp `:focus-visible` rings (`2px solid var(--accent)` on light/dark panes, `--shell-text` on the navy header)."
+    ],
+    "donts": [
+      "Don't wrap editor panes, outputs, or metrics in rounded SaaS cards, 4-tile stat grids, or soft drop shadows.",
+      "Don't introduce warm cream grounds, terracotta accents, IBM Plex fonts, or em dashes (`U+2014`) into UI copy or metadata.",
+      "Don't add below-the-fold example code dumps, multi-paragraph helper copy, or a Terser configuration panel to the workbench chrome.",
+      "Don't stretch empty or syntax-error states to fill the entire viewport height with centered blank space; keep them compact and top-anchored under the tab bar.",
+      "Don't use raw gray text over navy or tinted surfaces, or remove browser focus outlines."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "4cd1a53a928e0d1f01a6aaa5c08dc5d2b652a212d1753a748f97b03407dc99aa"
+  }
+}
