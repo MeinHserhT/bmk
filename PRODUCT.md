@@ -49,4 +49,4 @@ Used daily inside a desktop browser alongside DevTools, docs, or code editors (f
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA contrast (`>= 4.5:1` body text, `>= 3:1` UI boundaries), full keyboard operability (Tab, ARIA tablist arrows, Escape to close drawers/popovers), visible focus rings in both Light and Dark themes, `>= 44px` coarse-pointer targets, Copy URL alternative to dragging (WCAG 2.5.7), and `prefers-reduced-motion` support.
+WCAG 2.2 AA contrast (`>= 4.5:1` body text, `>= 3:1` UI boundaries), full keyboard operability (Tab, ARIA tablist arrows, Escape to close drawers/popovers), visible focus rings in both Light and Dark themes, `>= 44px` coarse-pointer targets, and Copy URL alternative to dragging (WCAG 2.5.7).

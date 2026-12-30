@@ -279,7 +279,7 @@ Keeps 10 curated bookmarklet recipes one click away without adding page scroll.
 - **Do** use semantic CSS custom properties (`--ground`, `--pane-alt`, `--subbar`, `--border`, `--text`, `--accent`) and `@theme` font variables (`var(--font-sans)`, `var(--font-mono)`) so Light and Dark modes stay synchronized without duplicated font stacks.
 - **Do** align desktop split-pane top toolbars at `lg:min-h-[53px]` so horizontal rules run continuously across the `1px` center divider.
 - **Do** enforce `min-h-[44px]` on all interactive controls below `640px` and compact `34px`-`36px` heights from `sm:` upward.
-- **Do** animate meter bars and drawer entrances strictly with GPU-composited `transform` and `opacity` using `cubic-bezier(0.16, 1, 0.3, 1)`, honoring `prefers-reduced-motion: reduce`.
+- **Do** animate meter bars and drawer entrances strictly with GPU-composited `transform` and `opacity` using `cubic-bezier(0.16, 1, 0.3, 1)`.
 - **Do** pair every draggable bookmarklet link with a keyboard- and touch-accessible Copy URL button and crisp `:focus-visible` rings (`2px solid var(--accent)` on light/dark panes, `--shell-text` on the navy header).
 
 ### Don't:
